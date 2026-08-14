@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Скачать Visual Project Creator — Windows, Android APK, веб-версия" />
+  <title>Скачать — Visual Project Creator</title>
+  <style>
+    :root { --bg:#0b0f16; --card:#131826; --text:#e8eaef; --muted:#94a3b8; --accent:#6366f1; --border:#1e293b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Inter, system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 1.75rem; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 32px; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .card h2 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    a.btn { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; }
+    a.btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    a.btn:hover { filter: brightness(1.08); }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 24px; }
+    .links { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
+    .links a { color: #a5b4fc; font-size: 0.9rem; }
+    code { background: #1a2032; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+    .tag { display:inline-block; font-size:0.75rem; background:#1e293b; color:#94a3b8; padding:2px 8px; border-radius:999px; margin-bottom:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Visual Project Creator</h1>
+    <p class="sub">Визуальная доска проектов. Данные на вашем устройстве. Скачайте установщик, APK или откройте в браузере.</p>
+
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Windows</span>
+        <h2>Установщик / Portable</h2>
+        <p>Setup.exe или portable без установки. Файл с GitHub Releases.</p>
+        <a class="btn" id="btn-win" href="https://github.com/Dibrik1202/visual-project-creator/releases/latest">Скачать Windows</a>
+      </div>
+      <div class="card">
+        <span class="tag">Android</span>
+        <h2>APK</h2>
+        <p>Установка из файла. Разрешите «неизвестные источники».</p>
+        <a class="btn" id="btn-apk" href="https://github.com/Dibrik1202/visual-project-creator/releases/latest">Скачать APK</a>
+      </div>
+      <div class="card">
+        <span class="tag">Веб</span>
+        <h2>Открыть в браузере</h2>
+        <p>PWA: можно «Установить приложение» из меню браузера.</p>
+        <a class="btn secondary" href="./app/">Запустить веб-версию</a>
+      </div>
+    </div>
+
+    <p class="status" id="rel-status">Загрузка информации о релизе…</p>
+
+    <div class="links">
+      <a href="https://github.com/Dibrik1202/visual-project-creator">Репозиторий</a>
+      <a href="https://github.com/Dibrik1202/visual-project-creator/releases">Все версии</a>
+      <a href="./privacy.html">Конфиденциальность</a>
+      <a href="https://github.com/Dibrik1202/visual-project-creator/blob/main/BUILD_AND_INSTALL.md">Сборка</a>
+    </div>
+  </div>
+  <script>
+    const OWNER = 'Dibrik1202';
+    const REPO = 'visual-project-creator';
+    const status = document.getElementById('rel-status');
+    const btnWin = document.getElementById('btn-win');
+    const btnApk = document.getElementById('btn-apk');
+
+    function pickAsset(assets, pred) {
+      return (assets || []).find(pred);
+    }
+
+    fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/releases/latest')
+      .then(r => { if (!r.ok) throw new Error('no release'); return r.json(); })
+      .then(rel => {
+        const assets = rel.assets || [];
+        const win = pickAsset(assets, a => /\.exe$/i.test(a.name) && /setup|nsis|installer/i.test(a.name))
+          || pickAsset(assets, a => /\.exe$/i.test(a.name));
+        const apk = pickAsset(assets, a => /\.apk$/i.test(a.name));
+        if (win) { btnWin.href = win.browser_download_url; btnWin.textContent = 'Скачать ' + win.name; }
+        if (apk) { btnApk.href = apk.browser_download_url; btnApk.textContent = 'Скачать ' + apk.name; }
+        status.textContent = 'Последний релиз: ' + (rel.tag_name || rel.name || '—') +
+          (rel.published_at ? ' · ' + new Date(rel.published_at).toLocaleDateString('ru') : '');
+      })
+      .catch(() => {
+        status.textContent = 'Релиз ещё не опубликован. Кнопки ведут на страницу Releases — загрузите файлы после первой сборки.';
+      });
+  </script>
+</body>
+</html>

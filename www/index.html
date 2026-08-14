@@ -1,0 +1,4370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https: http:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self';" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Проекты" />
+  <meta name="theme-color" content="#0b0f16" />
+  <meta name="description" content="Визуальный создатель проектов — интерактивная доска с блоками, связями, статусами, AI-помощником и экспортом" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%236366f1'/%3E%3Ccircle cx='44' cy='52' r='14' fill='white'/%3E%3Ccircle cx='84' cy='52' r='14' fill='white'/%3E%3Cpath d='M44 52h40' stroke='white' stroke-width='6'/%3E%3C/svg%3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Визуальный создатель проектов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f16;
+      --surface: #131826;
+      --surface-2: #1a2032;
+      --surface-hover: #202940;
+      --border: rgba(255,255,255,0.09);
+      --border-strong: rgba(255,255,255,0.16);
+      --text: #eef1f6;
+      --text-muted: #8b93a7;
+      --text-faint: #5b6472;
+      --accent: #6366f1;
+      --accent-soft: rgba(99,102,241,0.16);
+      --success: #34d399;
+      --warning: #f5a524;
+      --danger: #f5576c;
+      --dot: #1c2536;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 1px 2px rgba(0,0,0,.28), 0 8px 24px rgba(0,0,0,.30);
+      --shadow-card-hover: 0 2px 6px rgba(0,0,0,.32), 0 16px 40px rgba(0,0,0,.38);
+      --shadow-pop: 0 20px 60px rgba(0,0,0,.5);
+      --shadow-float: 0 4px 16px rgba(0,0,0,.3);
+    }
+    :root[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f1f3f7;
+      --surface-hover: #e9ecf2;
+      --border: rgba(15,20,25,.09);
+      --border-strong: rgba(15,20,25,.16);
+      --text: #14181f;
+      --text-muted: #6b7280;
+      --text-faint: #9aa1ab;
+      --accent: #6366f1;
+      --accent-soft: rgba(99,102,241,.12);
+      --success: #0f9d70;
+      --warning: #b45309;
+      --danger: #dc2626;
+      --dot: #dfe3ea;
+      --shadow-card: 0 1px 2px rgba(15,20,25,.06), 0 8px 20px rgba(15,20,25,.08);
+      --shadow-card-hover: 0 2px 6px rgba(15,20,25,.08), 0 14px 32px rgba(15,20,25,.10);
+      --shadow-pop: 0 20px 50px rgba(15,20,25,.18);
+      --shadow-float: 0 4px 14px rgba(15,20,25,.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; height: 100dvh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-feature-settings: 'cv11', 'ss01', 'tnum' 1;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+      background: var(--bg); color: var(--text);
+      overflow: hidden; display: flex; flex-direction: column;
+      -webkit-text-size-adjust: 100%;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top));
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; z-index: 60; flex-wrap: wrap; row-gap: 6px;
+    }
+    .tb-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .tb-sep {
+      width: 1px; height: 20px; background: var(--border-strong);
+      margin: 0 2px; flex-shrink: 0;
+    }
+    .tb-spacer { flex: 1 1 8px; min-width: 4px; }
+    .topbar button, .topbar label.tb-file-btn, .topbar select {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; -webkit-appearance: none; min-height: 32px;
+      transition: background .12s ease, border-color .12s ease, transform .08s ease;
+      font-family: inherit; flex-shrink: 0;
+    }
+    .topbar button:active, .topbar label.tb-file-btn:active { background: var(--surface-hover); transform: scale(.96); }
+    .topbar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .topbar button.danger { border-color: rgba(245,87,108,0.45); color: var(--danger); }
+    .topbar button.danger:hover { background: rgba(245,87,108,0.12); }
+    .topbar button.danger:active { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .topbar input[type="file"] { display: none; }
+    .ic { font-size: 14px; line-height: 1; }
+    .lbl { display: none; }
+    /* Labels only on wide screens — keeps bar compact */
+    @media (min-width: 1100px) { .lbl { display: inline; } }
+    .topbar select {
+      max-width: 140px; padding-right: 22px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b93a7'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 8px center;
+      font-weight: 600;
+    }
+    .search-wrap {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 0 9px; min-height: 32px; flex: 0 1 140px; min-width: 90px;
+    }
+    .search-wrap input {
+      border: none; background: transparent; color: var(--text); font-size: 12px;
+      outline: none; width: 100%; min-width: 0; padding: 6px 0; -webkit-appearance: none; font-family: inherit;
+    }
+    .search-wrap input::placeholder { color: var(--text-faint); }
+
+    /* Overflow / "Ещё" menu — menu lives on body when open (no clipping) */
+    .tb-more { position: relative; }
+    .tb-more-menu {
+      display: none;
+      position: fixed;
+      z-index: 90;
+      min-width: 220px;
+      padding: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-pop);
+    }
+    body.tb-more-open .tb-more-menu { display: block; }
+    .tb-more-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 85;
+      background: rgba(5,7,12,0.45);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    body.tb-more-open .tb-more-backdrop { display: block; }
+    @media (min-width: 769px) {
+      /* Desktop: light dim optional — keep click-outside via transparent layer */
+      body.tb-more-open .tb-more-backdrop {
+        display: block;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    .tb-more-menu button, .tb-more-menu label {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 9px 11px; border: none; border-radius: var(--radius-sm);
+      background: transparent; color: var(--text); font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit; text-align: left;
+    }
+    .tb-more-menu button:hover, .tb-more-menu label:hover { background: var(--surface-2); }
+    .tb-more-menu button.danger { color: var(--danger); }
+    .tb-more-menu button.danger:hover { background: rgba(245,87,108,0.12); }
+    .tb-more-menu .menu-sep {
+      height: 1px; background: var(--border); margin: 4px 6px;
+    }
+    .tb-more-menu .menu-hint {
+      padding: 4px 11px 6px; font-size: 11px; color: var(--text-faint);
+    }
+
+    /* base mobile tweaks — full rules in @media (max-width: 768px) below */
+
+    /* ---------- Canvas ---------- */
+    .workspace {
+      flex: 1; position: relative; overflow: hidden;
+      background: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+      background-size: 28px 28px;
+      touch-action: none; cursor: grab;
+    }
+    .workspace.panning { cursor: grabbing; }
+    .workspace.multiselect-active .node:not(.multi-selected) { opacity: .5; }
+    #canvas {
+      position: absolute; top: 0; left: 0;
+      width: 10000px; height: 8000px;
+      transform-origin: 0 0; will-change: transform;
+    }
+    #svg-layer {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; overflow: visible;
+    }
+    .conn-hit { cursor: pointer; }
+    .conn-line { transition: stroke .2s ease; }
+    .conn-line.conn-appear { animation: connAppear .5s ease-out; }
+    @keyframes connAppear {
+      from { opacity: 0; stroke-width: 5; }
+      to { opacity: 1; stroke-width: 2.5; }
+    }
+
+    /* ---------- Node cards ---------- */
+    .node {
+      position: absolute; min-width: 188px; max-width: 300px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+      cursor: grab; user-select: none; -webkit-user-select: none;
+      z-index: 10; touch-action: none;
+      transition: box-shadow .16s ease, transform .16s ease, opacity .25s ease, filter .25s ease, border-color .16s ease;
+    }
+    .node:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+    .node.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-card-hover); }
+    .node.connecting { border-color: var(--success); box-shadow: 0 0 0 3px rgba(52,211,153,0.3); }
+    .node.dimmed { opacity: 0.25; }
+    .node.image-node { max-width: 320px; }
+    .node.ai-loading { animation: aiPulse 1.1s ease-in-out infinite; }
+    @keyframes aiPulse {
+      0%,100% { box-shadow: 0 0 0 3px rgba(139,92,246,0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(139,92,246,0.12); }
+    }
+    .node.highlight-similar { border-color: #fbbf24 !important; animation: aiHighlight 1s ease-in-out infinite; }
+    @keyframes aiHighlight {
+      0%,100% { box-shadow: 0 0 0 3px rgba(251,191,36,0.5); }
+      50% { box-shadow: 0 0 0 9px rgba(251,191,36,0.15); }
+    }
+    .node.multi-selected { border-color: var(--warning) !important; box-shadow: 0 0 0 3px rgba(245,165,36,0.35), var(--shadow-card-hover); }
+    .node.multi-selected::after {
+      content: '✓'; position: absolute; top: -9px; right: -9px; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--warning); color: #241a05; font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+    }
+    .node.focus-hidden { opacity: 0; transform: scale(.94); pointer-events: none; filter: blur(1px); }
+    .node-header { display: flex; align-items: center; gap: 8px; padding: 12px 14px 5px; }
+    .node-type-badge {
+      font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      flex-shrink: 0; letter-spacing: 0.02em;
+    }
+    .node-title {
+      flex: 1; font-weight: 600; font-size: 14px; letter-spacing: -0.01em; outline: none; border: none;
+      background: transparent; color: var(--text); padding: 2px 0; min-width: 0;
+      -webkit-appearance: none; font-family: inherit;
+    }
+    .node-title:focus { background: var(--surface-2); border-radius: 5px; padding: 2px 5px; }
+    .node-meta { display: flex; gap: 5px; padding: 0 14px 5px; flex-wrap: wrap; }
+    .node-status {
+      font-size: 10.5px; font-weight: 600; padding: 3px 9px 3px 8px; border-radius: 999px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .node-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-todo { background: rgba(139,147,167,0.18); color: #9aa4ba; }
+    .status-progress { background: rgba(99,102,241,0.18); color: #818cf8; }
+    .status-done { background: rgba(52,211,153,0.18); color: #34d399; }
+    .node-body { padding: 0 14px 8px; }
+    .node-desc {
+      width: 100%; min-height: 34px; font-size: 12.5px; line-height: 1.55;
+      color: var(--text-muted); background: transparent; border: none; outline: none;
+      resize: none; font-family: inherit; padding: 2px 0; -webkit-appearance: none;
+    }
+    .node-desc:focus { color: var(--text); }
+    .node-image-wrap { padding: 0 12px 8px; }
+    .node-image-wrap img {
+      width: 100%; max-height: 200px; object-fit: contain;
+      border-radius: 10px; display: block; background: var(--bg);
+    }
+    .node-actions { display: flex; gap: 4px; padding: 0 11px 8px; opacity: 0.85; flex-wrap: wrap; }
+    .node-actions button, .node-actions select {
+      padding: 4px 8px; font-size: 11px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted);
+      cursor: pointer; -webkit-appearance: none; font-family: inherit;
+      transition: background .12s ease, color .12s ease;
+    }
+    .node-actions button:active { background: var(--surface-hover); color: var(--text); }
+    .node-actions select { max-width: 92px; }
+    .node-ai-row { display: none; gap: 4px; padding: 0 11px 10px; flex-wrap: wrap; }
+    .node-ai-row.show { display: flex; }
+    .node-ai-row button {
+      padding: 4px 8px; font-size: 10.5px; border-radius: 7px;
+      border: 1px solid rgba(167,139,250,0.4); background: rgba(139,92,246,0.14);
+      color: #c4b5fd; cursor: pointer; -webkit-appearance: none; font-family: inherit;
+      transition: background .12s ease;
+    }
+    .node-ai-row button:active { background: rgba(139,92,246,0.3); }
+    .node-ai-row button:disabled { opacity: 0.5; }
+
+    /* ---------- Floating overlays ---------- */
+    .status-bar {
+      position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 12px; font-size: 11px; color: var(--text-muted);
+      z-index: 40; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      font-variant-numeric: tabular-nums;
+    }
+    .zoom-controls { position: absolute; bottom: max(10px, env(safe-area-inset-bottom)); right: 10px; display: flex; gap: 4px; z-index: 40; }
+    .zoom-controls button {
+      width: 34px; height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--text); font-size: 16px;
+      cursor: pointer; backdrop-filter: blur(8px); -webkit-appearance: none;
+    }
+    .minimap {
+      position: absolute; bottom: 54px; right: 10px; width: 158px; height: 108px;
+      background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--border);
+      border-radius: 11px; overflow: hidden; z-index: 40; backdrop-filter: blur(8px);
+      cursor: pointer; box-shadow: var(--shadow-float);
+    }
+    .minimap-node { position: absolute; width: 5px; height: 5px; border-radius: 50%; margin: -2.5px; }
+    .minimap-viewport { position: absolute; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 2px; pointer-events: none; }
+    @media (max-width: 560px) { .minimap { display: none; } }
+    .help {
+      position: absolute; top: 10px; right: 10px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px 14px; font-size: 11px; color: var(--text-muted);
+      max-width: 215px; z-index: 40; line-height: 1.55; backdrop-filter: blur(8px);
+    }
+    .help h4 { margin: 0 0 6px; color: var(--text); font-size: 12px; font-weight: 600; }
+    .help .close-help {
+      position: absolute; top: 6px; right: 8px; background: none; border: none;
+      color: var(--text-muted); font-size: 15px; cursor: pointer;
+    }
+    .suggest-bar, .multiselect-bar {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      display: none; align-items: center; gap: 8px;
+      background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 9px 13px; font-size: 12px; color: var(--text);
+      z-index: 50; backdrop-filter: blur(10px); box-shadow: var(--shadow-card-hover);
+      max-width: 92vw; flex-wrap: wrap; justify-content: center;
+    }
+    .suggest-bar button, .multiselect-bar button {
+      padding: 6px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 11.5px; cursor: pointer; -webkit-appearance: none;
+      font-family: inherit; font-weight: 500;
+    }
+    .suggest-bar button.primary, .multiselect-bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ---------- Modals ---------- */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(5,7,12,0.6);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity .18s ease;
+    }
+    .modal-overlay.show { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px; max-width: 380px; width: 100%; max-height: 85vh; overflow-y: auto;
+      box-shadow: var(--shadow-pop);
+      transform: translateY(10px) scale(.97); opacity: 0;
+      transition: transform .22s cubic-bezier(.16,1,.3,1), opacity .2s ease;
+    }
+    .modal-overlay.show .modal { transform: translateY(0) scale(1); opacity: 1; }
+    .modal h3 { margin: 0 0 14px; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .modal input[type="text"] {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; margin-bottom: 12px;
+      -webkit-appearance: none; outline: none; font-family: inherit;
+    }
+    .modal textarea {
+      width: 100%; min-height: 220px; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 12.5px; font-family: inherit; margin-bottom: 12px; resize: vertical; -webkit-appearance: none;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    .modal-actions button {
+      padding: 9px 15px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 13px; cursor: pointer; -webkit-appearance: none;
+      font-family: inherit; font-weight: 500; transition: background .12s ease;
+    }
+    .modal-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ai-error { color: var(--danger); font-size: 11.5px; margin-top: -4px; margin-bottom: 10px; }
+    .project-list { list-style: none; padding: 0; margin: 0 0 12px; }
+    .project-list li {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 13px; border-radius: var(--radius-md); border: 1px solid var(--border);
+      margin-bottom: 6px; cursor: pointer; background: var(--surface-2);
+      transition: border-color .12s ease;
+    }
+    .project-list li.active { border-color: var(--accent); background: var(--accent-soft); }
+    .project-list li span { font-size: 13px; font-weight: 500; }
+    .project-list li small { font-size: 11px; color: var(--text-muted); }
+    .color-palette { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .color-swatch {
+      width: 32px; height: 32px; border-radius: 9px; border: 2px solid transparent; cursor: pointer;
+      transition: transform .1s ease;
+    }
+    .color-swatch:active { transform: scale(.9); }
+    .color-swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+    .type-idea { background: rgba(139,92,246,0.22); color: #a78bfa; }
+    .type-task { background: rgba(99,102,241,0.22); color: #818cf8; }
+    .type-question { background: rgba(245,165,36,0.22); color: #fbbf5a; }
+    .type-solution { background: rgba(52,211,153,0.22); color: #34d399; }
+    .type-bug { background: rgba(245,87,108,0.22); color: #fb7185; }
+    .type-note { background: rgba(139,147,167,0.22); color: #9aa4ba; }
+    .type-image { background: rgba(236,72,153,0.22); color: #f472b6; }
+    .reformulate-variant { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 13px; margin-bottom: 10px; background: var(--surface-2); }
+    .reformulate-variant h4 { margin: 0 0 5px; font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+    .reformulate-variant .rf-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; letter-spacing: -0.01em; }
+    .reformulate-variant .rf-desc { font-size: 12.5px; color: var(--text-muted); margin-bottom: 9px; line-height: 1.5; }
+    .reformulate-variant button { width: 100%; }
+
+    /* Full help modal */
+    .modal.help-modal { max-width: 560px; }
+    .help-body { font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+    .help-body h4 {
+      margin: 18px 0 8px; font-size: 13.5px; font-weight: 700; color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .help-body h4:first-child { margin-top: 4px; }
+    .help-body p { margin: 0 0 8px; }
+    .help-body ul, .help-body ol { margin: 0 0 10px; padding-left: 1.25em; }
+    .help-body li { margin-bottom: 5px; }
+    .help-body kbd, .help-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; padding: 1px 6px; border-radius: 5px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    }
+    .help-body .help-tip {
+      margin: 10px 0; padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--accent-soft); border: 1px solid rgba(99,102,241,0.25);
+      color: var(--text); font-size: 12.5px;
+    }
+    .help-toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+    .help-toc button {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text-muted); font-size: 11.5px;
+      font-weight: 500; cursor: pointer; font-family: inherit;
+    }
+    .help-toc button:hover { color: var(--text); border-color: var(--border-strong); }
+    .auth-help-link {
+      display: block; text-align: center; margin-top: 12px;
+      font-size: 12.5px; color: var(--accent); cursor: pointer; background: none;
+      border: none; font-family: inherit; text-decoration: underline; text-underline-offset: 2px;
+    }
+    .auth-help-link:hover { opacity: 0.85; }
+
+    /* ========== Mobile interface design ========== */
+    @media (max-width: 768px) {
+      /* Topbar: denser, two-line friendly, larger hit areas */
+      .topbar {
+        gap: 5px;
+        padding: 6px 8px;
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-left: max(8px, env(safe-area-inset-left));
+        padding-right: max(8px, env(safe-area-inset-right));
+      }
+      .tb-sep { display: none; }
+      .topbar button,
+      .topbar label.tb-file-btn,
+      .topbar select {
+        min-height: 40px;
+        min-width: 40px;
+        padding: 8px 10px;
+        font-size: 13px;
+        border-radius: 10px;
+      }
+      .topbar select { max-width: 120px; padding-right: 24px; }
+      .lbl { display: none !important; }
+      .user-chip .uname { display: none; }
+      .user-chip {
+        padding: 4px 6px;
+        max-width: none;
+        min-height: 40px;
+      }
+      .user-chip .avatar { width: 26px; height: 26px; font-size: 12px; }
+      .search-wrap {
+        flex: 1 1 100%;
+        order: 20;
+        max-width: none;
+        min-height: 40px;
+        border-radius: 10px;
+      }
+      .search-wrap input { font-size: 14px; padding: 8px 0; }
+
+      /* Nodes: touch-friendly, no hover lift */
+      .node {
+        min-width: 168px;
+        max-width: min(280px, 78vw);
+      }
+      .node:hover { transform: none; }
+      .node-header { padding: 11px 12px 4px; }
+      .node-title { font-size: 13.5px; }
+      .node-body { padding: 0 12px 6px; }
+      .node-actions {
+        opacity: 1;
+        padding: 0 10px 10px;
+        gap: 6px;
+      }
+      .node-actions button,
+      .node-actions select {
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+      .node-ai-row {
+        padding: 0 10px 10px;
+        gap: 6px;
+      }
+      .node-ai-row button {
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+
+      /* Floating chrome */
+      .status-bar {
+        left: 8px;
+        right: auto;
+        max-width: calc(100vw - 120px);
+        bottom: max(8px, env(safe-area-inset-bottom));
+        font-size: 10.5px;
+        padding: 5px 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .zoom-controls {
+        bottom: max(8px, env(safe-area-inset-bottom));
+        right: max(8px, env(safe-area-inset-right));
+        gap: 6px;
+      }
+      .zoom-controls button {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        border-radius: 12px;
+      }
+      .minimap { display: none; }
+
+      /* Quick help: hide by default on mobile — full help via ❓ */
+      .help {
+        display: none;
+        max-width: min(200px, 70vw);
+        font-size: 11px;
+        top: 8px;
+        right: 8px;
+      }
+
+      /* Suggest / multiselect bars */
+      .suggest-bar, .multiselect-bar {
+        top: auto;
+        bottom: max(60px, calc(env(safe-area-inset-bottom) + 56px));
+        left: 8px;
+        right: 8px;
+        transform: none;
+        max-width: none;
+        width: auto;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 13px;
+      }
+      .suggest-bar button, .multiselect-bar button {
+        min-height: 36px;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      /* Modals → near full-width sheet */
+      .modal-overlay {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .modal {
+        max-width: 100%;
+        width: 100%;
+        max-height: min(88vh, 100%);
+        border-radius: 16px 16px 0 0;
+        padding: 18px 16px max(16px, env(safe-area-inset-bottom));
+        transform: translateY(24px) scale(1);
+      }
+      .modal-overlay.show .modal { transform: translateY(0) scale(1); }
+      .modal.help-modal { max-width: 100%; }
+      .modal-actions {
+        position: sticky;
+        bottom: 0;
+        padding-top: 10px;
+        background: linear-gradient(to top, var(--surface) 70%, transparent);
+      }
+      .modal-actions button {
+        min-height: 44px;
+        flex: 1 1 auto;
+        font-size: 14px;
+        border-radius: 10px;
+      }
+
+      /* More menu — bottom sheet */
+      .tb-more-menu {
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        min-width: 0;
+        width: 100%;
+        border-radius: 16px 16px 0 0;
+        padding: 10px 10px max(14px, env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 40px rgba(0,0,0,.45);
+        max-height: 70vh;
+        overflow-y: auto;
+      }
+      .tb-more-menu button,
+      .tb-more-menu label {
+        min-height: 48px;
+        font-size: 15px;
+        padding: 12px 14px;
+        border-radius: 10px;
+      }
+      body.tb-more-open .tb-more-backdrop {
+        background: rgba(5,7,12,0.45);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+
+      /* Auth */
+      .auth-screen {
+        padding: 16px;
+        padding-top: max(16px, env(safe-area-inset-top));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        align-items: flex-start;
+      }
+      .auth-card {
+        max-width: 100%;
+        padding: 22px 18px 20px;
+        border-radius: 16px;
+        margin: auto 0;
+      }
+      .auth-card h1 { font-size: 18px; }
+      .auth-field input {
+        min-height: 46px;
+        font-size: 16px; /* prevents iOS zoom on focus */
+        border-radius: 10px;
+      }
+      .auth-submit, .auth-guest {
+        min-height: 48px;
+        font-size: 15px;
+        border-radius: 10px;
+      }
+      .auth-tabs button {
+        min-height: 40px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar {
+        gap: 4px;
+        padding: 5px 6px;
+        padding-top: max(5px, env(safe-area-inset-top));
+      }
+      .topbar button,
+      .topbar label.tb-file-btn {
+        min-height: 38px;
+        min-width: 38px;
+        padding: 7px 8px;
+      }
+      .topbar select { max-width: 100px; min-height: 38px; }
+      .node {
+        min-width: 150px;
+        max-width: min(260px, 82vw);
+      }
+      .status-bar {
+        max-width: calc(100vw - 108px);
+        font-size: 10px;
+      }
+      .zoom-controls button {
+        width: 42px;
+        height: 42px;
+      }
+    }
+
+    /* Prefer reduced hover on pure touch devices */
+    @media (hover: none) and (pointer: coarse) {
+      .node:hover { transform: none; box-shadow: var(--shadow-card); }
+      .node.selected:hover { box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-card-hover); }
+      .topbar button:active,
+      .topbar label.tb-file-btn:active { transform: scale(.94); }
+    }
+
+    /* ---------- Auth screen ---------- */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg);
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .auth-screen.hidden { display: none; }
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px 26px 24px;
+      box-shadow: var(--shadow-pop);
+    }
+    .auth-card h1 {
+      margin: 0 0 6px; font-size: 20px; font-weight: 800; letter-spacing: -0.03em;
+    }
+    .auth-card .auth-sub {
+      margin: 0 0 20px; font-size: 13px; color: var(--text-muted); line-height: 1.5;
+    }
+    .auth-tabs {
+      display: flex; gap: 6px; margin-bottom: 18px;
+      background: var(--surface-2); border-radius: var(--radius-sm); padding: 3px;
+    }
+    .auth-tabs button {
+      flex: 1; padding: 8px; border: none; border-radius: 6px;
+      background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .auth-tabs button.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    }
+    .auth-field { margin-bottom: 12px; }
+    .auth-field label {
+      display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+      margin-bottom: 5px; letter-spacing: 0.02em;
+    }
+    .auth-field input {
+      width: 100%; padding: 11px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 14px; font-family: inherit; outline: none; -webkit-appearance: none;
+    }
+    .auth-field input:focus { border-color: var(--accent); }
+    .auth-error {
+      display: none; color: var(--danger); font-size: 12.5px; margin: -4px 0 12px; line-height: 1.4;
+    }
+    .auth-error.show { display: block; }
+    .auth-submit {
+      width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm);
+      background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit; margin-top: 4px;
+    }
+    .auth-submit:active { transform: scale(.98); }
+    .auth-submit:disabled { opacity: 0.6; cursor: default; }
+    .auth-guest {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-muted); font-size: 13px; font-weight: 500;
+      cursor: pointer; font-family: inherit; margin-top: 10px;
+      transition: background .12s, color .12s;
+    }
+    .auth-guest:hover { background: var(--surface-2); color: var(--text); }
+    .auth-guest:active { transform: scale(.98); }
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px; margin: 14px 0 4px;
+      color: var(--text-faint); font-size: 11px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    .auth-advanced {
+      margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .auth-advanced summary {
+      font-size: 12px; color: var(--text-muted); cursor: pointer; user-select: none;
+      list-style: none; display: flex; align-items: center; gap: 6px;
+    }
+    .auth-advanced summary::-webkit-details-marker { display: none; }
+    .auth-advanced summary::before {
+      content: '▸'; font-size: 10px; transition: transform .15s;
+    }
+    .auth-advanced[open] summary::before { transform: rotate(90deg); }
+    .auth-advanced .auth-field { margin-top: 10px; margin-bottom: 0; }
+    .auth-note {
+      margin: 14px 0 0; font-size: 11.5px; color: var(--text-faint); line-height: 1.45; text-align: center;
+    }
+    .auth-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); margin-left: 6px;
+      vertical-align: middle;
+    }
+    .app-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .app-shell.locked .topbar,
+    .app-shell.locked .workspace { visibility: hidden; pointer-events: none; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px 4px 6px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 500; color: var(--text-muted); max-width: 160px;
+    }
+    .user-chip .avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .user-chip .uname {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+</style>
+</head>
+<body>
+  <!-- Auth gate -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <h1>Визуальный создатель <span class="auth-badge" id="auth-mode-badge">локально</span></h1>
+      <p class="auth-sub">Войдите или создайте аккаунт. По умолчанию всё работает локально и офлайн. Свой сервер — только если сами укажете URL ниже.</p>
+      <div class="auth-tabs">
+        <button type="button" class="active" id="tab-login" data-tab="login" onclick="window.__vpSetAuthMode && window.__vpSetAuthMode('login')">Вход</button>
+        <button type="button" id="tab-register" data-tab="register" onclick="window.__vpSetAuthMode && window.__vpSetAuthMode('register')">Регистрация</button>
+      </div>
+      <div id="auth-error" class="auth-error"></div>
+      <div class="auth-field" id="field-name" style="display:none">
+        <label for="auth-name">Имя</label>
+        <input type="text" id="auth-name" autocomplete="name" placeholder="Как к вам обращаться" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" autocomplete="username" placeholder="you@example.com" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-pass">Пароль</label>
+        <input type="password" id="auth-pass" autocomplete="current-password" placeholder="Минимум 8 символов, буква и цифра" />
+      </div>
+      <div class="auth-field" id="field-pass2" style="display:none">
+        <label for="auth-pass2">Повторите пароль</label>
+        <input type="password" id="auth-pass2" autocomplete="new-password" placeholder="Ещё раз" />
+      </div>
+      <button type="button" class="auth-submit" id="auth-submit" onclick="window.__vpAuthSubmit && window.__vpAuthSubmit()">Войти</button>
+
+      <div class="auth-divider">или</div>
+      <button type="button" class="auth-guest" id="auth-guest" onclick="window.__vpGuestEnter && window.__vpGuestEnter()">
+        Продолжить без аккаунта
+      </button>
+
+      <details class="auth-advanced" id="auth-advanced">
+        <summary>Опциональный сервер (синхронизация)</summary>
+        <div class="auth-field">
+          <label for="auth-server">URL сервера</label>
+          <input type="url" id="auth-server" placeholder="https://api.example.com" autocomplete="off" />
+        </div>
+        <p class="auth-note" style="margin-top:8px;text-align:left">
+          Если указан — при входе/регистрации сначала пробуем сервер, при недоступности используем локальный аккаунт.
+          Пароль на сервер уходит только если URL задан. API: <code>POST /api/auth/login</code> и <code>/api/auth/register</code>.
+        </p>
+      </details>
+
+      <p class="auth-note">Локальный пароль никогда не хранится в открытом виде — только PBKDF2-хеш на устройстве.</p>
+      <button type="button" class="auth-help-link" id="auth-help-link" onclick="window.__vpOpenHelp && window.__vpOpenHelp()">
+        Как пользоваться приложением?
+      </button>
+    </div>
+  </div>
+
+  <div class="tb-more-backdrop" id="tb-more-backdrop" aria-hidden="true"></div>
+
+  <!-- Full help / rules modal (available before and after login) -->
+  <div class="modal-overlay" id="help-modal" data-modal style="z-index:220">
+    <div class="modal help-modal">
+      <h3>Справка и правила пользования</h3>
+      <div class="help-toc">
+        <button type="button" data-help-jump="start">Начало</button>
+        <button type="button" data-help-jump="board">Доска</button>
+        <button type="button" data-help-jump="blocks">Блоки</button>
+        <button type="button" data-help-jump="links">Связи</button>
+        <button type="button" data-help-jump="projects">Проекты</button>
+        <button type="button" data-help-jump="ai">AI</button>
+        <button type="button" data-help-jump="share">Обмен</button>
+        <button type="button" data-help-jump="account">Аккаунт</button>
+        <button type="button" data-help-jump="rules">Правила</button>
+      </div>
+      <div class="help-body" id="help-body">
+        <h4 id="help-start">Что это за приложение</h4>
+        <p>Визуальный создатель проектов — доска, на которой вы раскладываете идеи, задачи, вопросы и решения в виде блоков и связываете их линиями. Всё хранится на вашем устройстве (local-first).</p>
+        <div class="help-tip">Подходит для планирования бизнеса, продукта, обучения, личных целей — где важно видеть картину целиком, а не только список задач.</div>
+
+        <h4 id="help-board">Как работать с доской</h4>
+        <ul>
+          <li><strong>Перемещение</strong> — зажмите пустое место и тяните (панорама).</li>
+          <li><strong>Масштаб</strong> — колёсико мыши или кнопки − / 1:1 / ⊡ / + внизу справа. «⊡» подгоняет все блоки в экран.</li>
+          <li><strong>Миникарта</strong> — в углу; клик по ней перемещает вид.</li>
+          <li><strong>Поиск</strong> — поле «Поиск…» в панели сверху подсвечивает подходящие блоки.</li>
+        </ul>
+
+        <h4 id="help-blocks">Блоки</h4>
+        <ul>
+          <li><strong>＋ Блок</strong> — создать новый блок в центре видимой области.</li>
+          <li><strong>🖼 Фото</strong> — добавить блок с картинкой (скриншот, схема, фото).</li>
+          <li><strong>Перетащить блок</strong> — зажмите и переместите.</li>
+          <li><strong>Редактировать</strong> — двойной клик по блоку или кнопки на нём: заголовок, описание, тип, статус, цвет.</li>
+          <li><strong>Типы</strong>: Идея, Задача, Вопрос, Решение, Баг, Заметка, Картинка.</li>
+          <li><strong>Статусы</strong>: Todo → В работе → Готово (влияют на прогресс внизу).</li>
+          <li><strong>Удалить</strong> — выделите блок и нажмите <kbd>Del</kbd> / <kbd>Backspace</kbd>.</li>
+        </ul>
+
+        <h4 id="help-links">Связи между блоками</h4>
+        <ul>
+          <li>Нажмите <strong>🔗 Связь</strong>, затем кликните по первому блоку и по второму.</li>
+          <li>Линии автоматически обходят блоки, чтобы не перекрывать текст.</li>
+          <li><strong>Удалить связь</strong> — клик по самой линии.</li>
+          <li><kbd>Esc</kbd> отменяет режим связи.</li>
+          <li><strong>🔗✨ AI-связи</strong> — предложить смысловые связи (нужен ключ AI).</li>
+        </ul>
+
+        <h4 id="help-projects">Проекты и сохранение</h4>
+        <ul>
+          <li>Вверху слева — выбор текущего проекта; 📁 — управление (создать, переименовать, удалить).</li>
+          <li>Изменения сохраняются <strong>автоматически</strong> на устройстве (каждые несколько секунд и при действиях).</li>
+          <li><strong>⋯ → Экспорт JSON</strong> — скачать резервную копию проекта.</li>
+          <li><strong>⋯ → Импорт JSON</strong> — загрузить копию обратно.</li>
+          <li><strong>⋯ → Экспорт MD</strong> — выгрузка в Markdown (отчёты и заметки).</li>
+          <li><strong>⋯ → Очистить проект</strong> — удалить все блоки текущей доски.</li>
+        </ul>
+        <div class="help-tip">Данные не уходят в интернет, пока вы сами не включите опциональный сервер или AI-ключ.</div>
+
+        <h4 id="help-ai">AI-помощник (по желанию)</h4>
+        <p>Откройте <strong>⋯ Ещё → Настройки AI</strong> и вставьте ключ Anthropic. Он хранится только локально.</p>
+        <ul>
+          <li><strong>✨ на блоке</strong> — разбить на подзадачи, следующие шаги, похожие блоки, переформулировать.</li>
+          <li><strong>⋯ → AI-связи</strong> — предложить связи между блоками.</li>
+          <li><strong>☑ Выбор</strong> — отметить несколько блоков и собрать из них план (Markdown).</li>
+          <li><strong>🎯 Фокус</strong> — подсветить выбранный блок и его соседей, остальное приглушить.</li>
+        </ul>
+        <p>Без ключа все остальные функции доски работают как обычно.</p>
+
+        <h4 id="help-share">Обмен, сервер, установка</h4>
+        <ul>
+          <li><strong>По умолчанию</strong> сервер не нужен — всё на устройстве и офлайн.</li>
+          <li><strong>⋯ → Поделиться доской</strong> — JSON в буфер / файл / системный share; коллега импортирует через «Импорт JSON».</li>
+          <li><strong>Облако (WebDAV)</strong> — ⋯ → Настройки облака (Nextcloud, Яндекс.Диск, ownCloud), затем «Сохранить / Загрузить из облака».</li>
+          <li><strong>Свой VPC-сервер</strong> — URL на экране входа; ⋯ → VPC-сервер: сохранить/загрузить.</li>
+          <li><strong>PWA</strong> — «Установить приложение» в меню браузера или ⋯ → Установить (если доступно).</li>
+          <li><strong>Desktop</strong> — папка <code>desktop/</code> (Electron); см. README там же.</li>
+        </ul>
+
+        <h4 id="help-account">Аккаунт</h4>
+        <ul>
+          <li><strong>Регистрация / вход</strong> — локальный аккаунт: email и пароль (от 8 символов, буква+цифра) хешируются на устройстве (PBKDF2).</li>
+          <li><strong>Без аккаунта</strong> — можно работать как гость; проекты хранятся отдельно.</li>
+          <li><strong>Опциональный сервер</strong> — если укажете URL, вход/регистрация сначала идут на сервер, при сбое — локально.</li>
+          <li>У каждого аккаунта (и гостя) свои проекты — они не смешиваются.</li>
+          <li><strong>Выйти</strong> — данные остаются на устройстве, просто закрывается сессия.</li>
+        </ul>
+
+        <h4 id="help-rules">Правила и рекомендации</h4>
+        <ol>
+          <li>Приложение рассчитано на <strong>личное и командное планирование</strong>. Не храните в блоках пароли, ключи карт и другие сверхчувствительные секреты без необходимости.</li>
+          <li>Пароль аккаунта — только ваш. Мы не можем его восстановить: при потере придётся зарегистрировать новый локальный аккаунт или восстановить данные из JSON-бэкапа.</li>
+          <li>AI-ключ Anthropic — ваша ответственность: запросы идут к API Anthropic, расход токенов списывается с вашего аккаунта там.</li>
+          <li>Очистка проекта и удаление блоков <strong>необратимы</strong> после сохранения (есть отмена <kbd>Ctrl+Z</kbd> на недавние действия в текущей сессии).</li>
+          <li>Делайте периодический <strong>экспорт JSON</strong>, если проект важен — так вы не потеряете работу при смене браузера или очистке сайта.</li>
+          <li>Используйте статусы и типы блоков осознанно — от этого зависит прогресс и удобство поиска.</li>
+        </ol>
+
+        <h4>Горячие клавиши</h4>
+        <ul>
+          <li><kbd>Del</kbd> / <kbd>Backspace</kbd> — удалить выбранный блок</li>
+          <li><kbd>Esc</kbd> — выйти из режима связи / фокуса / мультивыбора</li>
+          <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> — отменить последнее изменение</li>
+          <li>Двойной клик по блоку — быстрое редактирование</li>
+        </ul>
+
+        <p style="margin-top:14px;font-size:12px;color:var(--text-faint)">Краткий список подсказок всегда доступен в правом верхнем углу доски (можно закрыть крестиком). Полная справка — кнопка «❓ Справка».</p>
+      </div>
+      <div class="modal-actions">
+        <button id="help-close" class="primary" type="button">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell locked" id="app-shell">
+  <div class="topbar">
+    <!-- Проекты -->
+    <div class="tb-group" title="Проекты">
+      <select id="project-select" title="Текущий проект"></select>
+      <button id="btn-projects" type="button" title="Управление проектами">
+        <span class="ic">📁</span>
+      </button>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Создание -->
+    <div class="tb-group">
+      <button id="btn-add" type="button" title="Новый блок">
+        <span class="ic">＋</span><span class="lbl">Блок</span>
+      </button>
+      <label class="tb-file-btn" title="Добавить картинку / скриншот">
+        <span class="ic">🖼</span><span class="lbl">Фото</span>
+        <input type="file" id="image-file" accept="image/*" />
+      </label>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Связи и режимы -->
+    <div class="tb-group">
+      <button id="btn-connect" type="button" title="Соединить блоки">
+        <span class="ic">🔗</span><span class="lbl">Связь</span>
+      </button>
+      <button id="btn-focus" type="button" title="Фокус на блоке и соседях">
+        <span class="ic">🎯</span><span class="lbl">Фокус</span>
+      </button>
+      <button id="btn-multiselect" type="button" title="Выбрать несколько блоков → план">
+        <span class="ic">☑</span><span class="lbl">Выбор</span>
+      </button>
+    </div>
+
+    <div class="tb-sep"></div>
+
+    <!-- Поиск -->
+    <div class="search-wrap" title="Поиск по блокам">
+      <span class="ic">🔍</span>
+      <input type="search" id="search-input" placeholder="Поиск..." />
+    </div>
+
+    <div class="tb-spacer"></div>
+
+    <!-- Аккаунт и системные -->
+    <div class="tb-group">
+      <div class="user-chip" id="user-chip" title="Текущий пользователь">
+        <span class="avatar" id="user-avatar">?</span>
+        <span class="uname" id="user-name">—</span>
+      </div>
+      <button id="btn-logout" type="button" title="Выйти из аккаунта" aria-label="Выйти">
+        <span class="ic">⎋</span><span class="lbl">Выход</span>
+      </button>
+      <button id="btn-theme" type="button" title="Светлая / тёмная тема">
+        <span class="ic" id="theme-icon">☾</span>
+      </button>
+      <button id="btn-help" type="button" title="Справка и правила">
+        <span class="ic">❓</span>
+      </button>
+
+      <!-- Всё редкое — в меню «Ещё», чтобы не уезжало за экран -->
+      <div class="tb-more" id="tb-more">
+        <button id="btn-more" type="button" title="Ещё: AI, экспорт, очистка" aria-haspopup="true" aria-expanded="false">
+          <span class="ic">⋯</span><span class="lbl">Ещё</span>
+        </button>
+        <div class="tb-more-menu" id="tb-more-menu" role="menu">
+          <div class="menu-hint">Инструменты</div>
+          <button id="btn-suggest-links" type="button" title="AI: предложить связи">
+            <span class="ic">🔗✨</span> AI-связи
+          </button>
+          <button id="btn-ai-settings" type="button" title="Ключ Anthropic">
+            <span class="ic">⚙️</span> Настройки AI
+          </button>
+          <div class="menu-sep"></div>
+          <div class="menu-hint">Файлы</div>
+          <button id="btn-export-json" type="button" title="Скачать JSON">
+            <span class="ic">📥</span> Экспорт JSON
+          </button>
+          <button id="btn-export-md" type="button" title="Скачать Markdown">
+            <span class="ic">📝</span> Экспорт MD
+          </button>
+          <label class="tb-file-btn" title="Загрузить JSON" style="cursor:pointer">
+            <span class="ic">📂</span> Импорт JSON
+            <input type="file" id="import-file" accept=".json,application/json" />
+          </label>
+          <div class="menu-sep"></div>
+          <div class="menu-hint">Обмен и сервер</div>
+          <button id="btn-share" type="button" title="Поделиться проектом">
+            <span class="ic">🔗</span> Поделиться доской
+          </button>
+          <div class="menu-sep"></div>
+          <div class="menu-hint">Облако (WebDAV)</div>
+          <button id="btn-cloud-settings" type="button" title="Nextcloud, Яндекс.Диск, ownCloud…">
+            <span class="ic">☁</span> Настройки облака
+          </button>
+          <button id="btn-cloud-save" type="button" title="Сохранить проект в облако">
+            <span class="ic">⬆</span> Сохранить в облако
+          </button>
+          <button id="btn-cloud-load" type="button" title="Загрузить проект из облака">
+            <span class="ic">⬇</span> Загрузить из облака
+          </button>
+          <div class="menu-sep"></div>
+          <button id="btn-sync-push" type="button" title="Отправить на свой VPC-сервер">
+            <span class="ic">🗄</span> VPC-сервер: сохранить
+          </button>
+          <button id="btn-sync-pull" type="button" title="Загрузить с VPC-сервера">
+            <span class="ic">🗄</span> VPC-сервер: загрузить
+          </button>
+          <button id="btn-install-pwa" type="button" title="Установить как приложение" style="display:none">
+            <span class="ic">⬇</span> Установить приложение
+          </button>
+          <div class="menu-sep"></div>
+          <button id="btn-clear" class="danger" type="button" title="Очистить текущий проект">
+            <span class="ic">🗑</span> Очистить проект
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace" id="workspace">
+    <div id="canvas">
+      <svg id="svg-layer"></svg>
+    </div>
+    <div class="status-bar" id="status">Узлов: 0 · Связей: 0 · 100%</div>
+    <div class="suggest-bar" id="suggest-bar">
+      <span><span class="ic">✨</span> Предложено связей: <b id="suggest-count">0</b></span>
+      <button class="primary" id="suggest-accept-all" type="button">Добавить все</button>
+      <button id="suggest-dismiss" type="button">Скрыть</button>
+    </div>
+    <div class="multiselect-bar" id="multiselect-bar">
+      <span>Выбрано блоков: <b id="multiselect-count">0</b></span>
+      <button class="primary" id="btn-make-plan" type="button">📋 Собрать в план</button>
+    </div>
+    <div class="zoom-controls">
+      <button id="btn-zoom-out" type="button" title="Уменьшить">−</button>
+      <button id="btn-zoom-reset" type="button" title="Сбросить масштаб">1:1</button>
+      <button id="btn-zoom-fit" type="button" title="Показать все">⊡</button>
+      <button id="btn-zoom-in" type="button" title="Увеличить">+</button>
+    </div>
+    <div class="minimap" id="minimap" title="Миникарта — клик для перехода"></div>
+    <div class="help" id="help">
+      <button class="close-help" id="close-help" type="button">×</button>
+      <h4>Быстрые подсказки</h4>
+      • Тяни пустое место — панорама<br>
+      • ＋ блок · 🖼 картинка<br>
+      • 🔗 связать блоки · клик по линии — удалить<br>
+      • Двойной клик по блоку — редактировать<br>
+      • Del — удалить · Esc — сброс · Ctrl+Z — отмена<br>
+      • ⋯ — AI, экспорт, импорт, очистка<br>
+      • Полная инструкция: кнопка <strong>❓</strong>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="projects-modal" data-modal>
+    <div class="modal">
+      <h3>Проекты</h3>
+      <ul class="project-list" id="project-list"></ul>
+      <input type="text" id="new-project-name" placeholder="Название нового проекта" />
+      <div class="modal-actions">
+        <button id="btn-new-project" class="primary" type="button">Создать</button>
+        <button id="btn-close-projects" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="color-modal" data-modal>
+    <div class="modal">
+      <h3>Цвет блока</h3>
+      <div class="color-palette" id="color-palette"></div>
+      <div class="modal-actions">
+        <button id="color-cancel" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="plan-modal" data-modal>
+    <div class="modal">
+      <h3>План из выбранных блоков</h3>
+      <textarea id="plan-textarea" spellcheck="false"></textarea>
+      <div id="plan-error" class="ai-error" style="display:none"></div>
+      <div class="modal-actions">
+        <button id="plan-create-node" type="button">Добавить как блок</button>
+        <button id="plan-download" type="button">Скачать .md</button>
+        <button id="plan-close" class="primary" type="button">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="reformulate-modal" data-modal>
+    <div class="modal">
+      <h3>Переформулировать блок</h3>
+      <div class="reformulate-variant">
+        <h4>Как цель</h4>
+        <div class="rf-title" id="reformulate-goal-title"></div>
+        <div class="rf-desc" id="reformulate-goal-desc"></div>
+        <button class="primary" id="apply-goal" type="button">Применить как цель</button>
+      </div>
+      <div class="reformulate-variant">
+        <h4>Как задачу</h4>
+        <div class="rf-title" id="reformulate-task-title"></div>
+        <div class="rf-desc" id="reformulate-task-desc"></div>
+        <button class="primary" id="apply-task" type="button">Применить как задачу</button>
+      </div>
+      <div class="modal-actions">
+        <button id="reformulate-cancel" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="clear-modal" data-modal>
+    <div class="modal">
+      <h3>Очистить проект?</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;line-height:1.5">
+        Все блоки и связи текущего проекта будут удалены.<br>
+        Это действие можно отменить через <b>Ctrl+Z</b>.
+      </p>
+      <div class="modal-actions">
+        <button id="clear-cancel" type="button">Отмена</button>
+        <button id="clear-confirm" class="primary" type="button" style="background:var(--danger);border-color:var(--danger)">Очистить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="ai-settings-modal" data-modal>
+    <div class="modal">
+      <h3>Настройки AI</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.5">
+        Для функций ✨ (разбивка, шаги, похожие, связи, план) нужен API-ключ Anthropic.
+        По умолчанию ключ только в этой вкладке (sessionStorage). Если указан свой сервер — запросы AI идут через него (безопаснее).
+        Прямые вызовы из браузера иногда блокируются CORS — тогда нужен proxy или десктоп-обёртка.
+      </p>
+      <input type="password" id="ai-key-input" placeholder="sk-ant-..." autocomplete="off" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;margin-bottom:8px;font-family:inherit;-webkit-appearance:none;outline:none;" />
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted);margin:0 0 12px;cursor:pointer;user-select:none">
+        <input type="checkbox" id="ai-key-remember" style="width:16px;height:16px;accent-color:var(--accent)" />
+        Запомнить на этом устройстве (localStorage)
+      </label>
+      <div style="font-size:11px;color:var(--text-faint);margin-bottom:14px;">Модель: <code id="ai-model-label"></code></div>
+      <div class="modal-actions">
+        <button id="ai-key-clear" type="button">Очистить ключ</button>
+        <button id="ai-key-save" class="primary" type="button">Сохранить</button>
+        <button id="ai-settings-close" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cloud-settings-modal" data-modal>
+    <div class="modal" style="max-width:480px">
+      <h3>Облачное хранилище (WebDAV)</h3>
+      <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 12px;line-height:1.5">
+        Подключение к <strong>вашему</strong> облаку по WebDAV. Работает с Nextcloud, ownCloud,
+        Яндекс.Диск (WebDAV), некоторыми NAS. Данные приложения по-прежнему можно хранить только локально —
+        облако используется только когда вы нажмёте «Сохранить / Загрузить».
+      </p>
+      <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">WebDAV URL папки</label>
+      <input type="url" id="cloud-url" placeholder="https://cloud.example.com/remote.php/dav/files/USER/Projects/" autocomplete="off"
+        style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;margin-bottom:10px;font-family:inherit;box-sizing:border-box" />
+      <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">Логин</label>
+      <input type="text" id="cloud-user" placeholder="email или логин" autocomplete="username"
+        style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;margin-bottom:10px;font-family:inherit;box-sizing:border-box" />
+      <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">Пароль / пароль приложения</label>
+      <input type="password" id="cloud-pass" placeholder="лучше пароль приложения" autocomplete="current-password"
+        style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:13px;margin-bottom:8px;font-family:inherit;box-sizing:border-box" />
+      <p style="font-size:11px;color:var(--text-faint);margin:0 0 14px;line-height:1.45">
+        Примеры URL:<br>
+        • Nextcloud: <code>https://host/remote.php/dav/files/USER/Folder/</code><br>
+        • Яндекс.Диск: <code>https://webdav.yandex.ru/Projects/</code>
+      </p>
+      <div class="modal-actions">
+        <button id="cloud-test" type="button">Проверить</button>
+        <button id="cloud-clear" type="button">Сбросить</button>
+        <button id="cloud-save-settings" class="primary" type="button">Сохранить</button>
+        <button id="cloud-settings-close" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cloud-pick-modal" data-modal>
+    <div class="modal" style="max-width:440px">
+      <h3>Файлы в облаке</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin:0 0 10px">Выберите JSON-проект для загрузки:</p>
+      <div id="cloud-file-list" style="max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:14px"></div>
+      <div class="modal-actions">
+        <button id="cloud-pick-close" type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  </div><!-- /.app-shell -->
+
+  <!-- Lightweight auth bootstrap (runs first, independent of main app) -->
+  <script>
+  (function () {
+    function bufToHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    }
+    function hexToBuf(hex) {
+      var arr = new Uint8Array(hex.length / 2);
+      for (var i = 0; i < arr.length; i++) arr[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return arr.buffer;
+    }
+    async function hashPassword(password, saltHex) {
+      var enc = new TextEncoder();
+      var salt = saltHex
+        ? new Uint8Array(hexToBuf(saltHex))
+        : crypto.getRandomValues(new Uint8Array(16));
+      var keyMaterial = await crypto.subtle.importKey(
+        'raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']
+      );
+      var bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial, 256
+      );
+      return { hash: bufToHex(bits), salt: saltHex || bufToHex(salt.buffer || salt) };
+    }
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem('vp_users_v1') || '{}'); } catch (e) { return {}; }
+    }
+    function setUsers(u) {
+      try { localStorage.setItem('vp_users_v1', JSON.stringify(u)); } catch (e) {}
+    }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem('vp_session_v1') || 'null'); } catch (e) { return null; }
+    }
+    function setSession(s) {
+      try {
+        if (s) localStorage.setItem('vp_session_v1', JSON.stringify(s));
+        else localStorage.removeItem('vp_session_v1');
+      } catch (e) {}
+    }
+    function getServerUrl() {
+      try { return (localStorage.getItem('vp_server_url') || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
+    }
+    function setServerUrl(url) {
+      try {
+        url = (url || '').trim().replace(/\/+$/, '');
+        if (url) {
+          // Allow only http(s) absolute URLs; prefer https
+          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+          try {
+            var u = new URL(url);
+            if (u.protocol !== 'https:' && !(u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'))) {
+              console.warn('Server URL rejected (https required):', url);
+              return;
+            }
+            url = u.origin;
+          } catch (err) {
+            console.warn('Invalid server URL');
+            return;
+          }
+          localStorage.setItem('vp_server_url', url);
+        } else {
+          localStorage.removeItem('vp_server_url');
+        }
+      } catch (e) {}
+    }
+    function showErr(msg) {
+      var el = document.getElementById('auth-error');
+      if (!el) return;
+      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+      el.textContent = msg; el.classList.add('show');
+    }
+    function updateBadge() {
+      var badge = document.getElementById('auth-mode-badge');
+      if (!badge) return;
+      var url = getServerUrl();
+      if (url) {
+        badge.textContent = 'сервер';
+        badge.style.background = 'rgba(52,211,153,0.16)';
+        badge.style.color = 'var(--success)';
+      } else {
+        badge.textContent = 'локально';
+        badge.style.background = '';
+        badge.style.color = '';
+      }
+    }
+    var mode = 'login';
+    window.__vpSetAuthMode = function (m) {
+      mode = m;
+      var loginTab = document.getElementById('tab-login');
+      var regTab = document.getElementById('tab-register');
+      if (loginTab) loginTab.classList.toggle('active', m === 'login');
+      if (regTab) regTab.classList.toggle('active', m === 'register');
+      var fn = document.getElementById('field-name');
+      var fp2 = document.getElementById('field-pass2');
+      if (fn) fn.style.display = m === 'register' ? 'block' : 'none';
+      if (fp2) fp2.style.display = m === 'register' ? 'block' : 'none';
+      var btn = document.getElementById('auth-submit');
+      if (btn) btn.textContent = m === 'login' ? 'Войти' : 'Создать аккаунт';
+      var pass = document.getElementById('auth-pass');
+      if (pass) pass.setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
+      showErr('');
+    };
+
+    async function tryServerAuth(action, payload) {
+      var base = getServerUrl();
+      if (!base) return null;
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 8000);
+      try {
+        var res = await fetch(base + '/api/auth/' + action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        var data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = (data && (data.error || data.message)) || ('Сервер ответил ' + res.status);
+          throw new Error(msg);
+        }
+        if (!data || !data.user || !data.user.id) throw new Error('Некорректный ответ сервера');
+        return {
+          id: String(data.user.id),
+          email: data.user.email || payload.email,
+          name: data.user.name || payload.name || payload.email,
+          token: data.token || data.accessToken || null,
+          source: 'server'
+        };
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') throw new Error('Сервер не ответил вовремя');
+        throw err;
+      }
+    }
+
+    function normalizeEmail(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+    function isValidEmail(email) {
+      // Practical RFC-like check without over-rejecting
+      return /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(email);
+    }
+    function validatePassword(pass) {
+      if (!pass || pass.length < 8) throw new Error('Пароль не короче 8 символов');
+      if (pass.length > 128) throw new Error('Пароль слишком длинный');
+      if (!/[A-Za-zА-Яа-я]/.test(pass) || !/[0-9]/.test(pass)) {
+        throw new Error('Пароль: минимум одна буква и одна цифра');
+      }
+    }
+    function validateName(name) {
+      name = String(name || '').trim();
+      if (name.length < 2) throw new Error('Имя: минимум 2 символа');
+      if (name.length > 60) throw new Error('Имя: максимум 60 символов');
+      if (/[<>"`]/.test(name)) throw new Error('Имя содержит недопустимые символы');
+      return name;
+    }
+    function timingSafeEqual(a, b) {
+      a = String(a || '');
+      b = String(b || '');
+      var len = Math.max(a.length, b.length);
+      var diff = a.length ^ b.length;
+      for (var i = 0; i < len; i++) {
+        diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+      }
+      return diff === 0;
+    }
+    // Simple local anti-bruteforce (per browser profile)
+    function authLockCheck(email) {
+      var key = 'vp_auth_throttle_v1';
+      var data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { data = {}; }
+      var rec = data[email];
+      if (rec && rec.until && Date.now() < rec.until) {
+        var sec = Math.ceil((rec.until - Date.now()) / 1000);
+        throw new Error('Слишком много попыток. Подождите ' + sec + ' с.');
+      }
+    }
+    function authFail(email) {
+      var key = 'vp_auth_throttle_v1';
+      var data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { data = {}; }
+      var now = Date.now();
+      var rec = data[email] || { fails: 0, until: 0 };
+      rec.fails = (rec.fails || 0) + 1;
+      if (rec.fails >= 5) {
+        rec.until = now + Math.min(60000 * Math.pow(2, Math.min(rec.fails - 5, 4)), 15 * 60000);
+      }
+      data[email] = rec;
+      try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+    }
+    function authSuccess(email) {
+      var key = 'vp_auth_throttle_v1';
+      var data = {};
+      try { data = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { data = {}; }
+      if (data[email]) {
+        delete data[email];
+        try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+      }
+    }
+
+    async function localRegister(email, pass, name) {
+      email = normalizeEmail(email);
+      name = validateName(name);
+      if (!isValidEmail(email)) throw new Error('Укажите корректный email');
+      validatePassword(pass);
+      authLockCheck(email);
+      var users = getUsers();
+      if (users[email]) throw new Error('Этот email уже зарегистрирован локально');
+      var hashed = await hashPassword(pass);
+      var id = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      users[email] = {
+        id: id, email: email, name: name,
+        passHash: hashed.hash, salt: hashed.salt,
+        created: new Date().toISOString()
+      };
+      setUsers(users);
+      authSuccess(email);
+      return { id: id, email: email, name: name, source: 'local', createdAt: Date.now() };
+    }
+
+    async function localLogin(email, pass) {
+      email = normalizeEmail(email);
+      if (!isValidEmail(email)) throw new Error('Укажите корректный email');
+      if (!pass) throw new Error('Введите пароль');
+      authLockCheck(email);
+      var users = getUsers();
+      var rec = users[email];
+      if (!rec || !rec.passHash || !rec.salt) {
+        authFail(email);
+        throw new Error('Аккаунт не найден. Зарегистрируйтесь.');
+      }
+      var check = await hashPassword(pass, rec.salt);
+      if (!timingSafeEqual(check.hash, rec.passHash)) {
+        authFail(email);
+        throw new Error('Неверный пароль');
+      }
+      authSuccess(email);
+      return { id: rec.id, email: rec.email, name: rec.name, source: 'local', createdAt: Date.now() };
+    }
+
+    window.__vpAuthSubmit = async function () {
+      var btn = document.getElementById('auth-submit');
+      if (btn) btn.disabled = true;
+      showErr('');
+      // persist server url from the field
+      var serverInput = document.getElementById('auth-server');
+      if (serverInput) setServerUrl(serverInput.value);
+      updateBadge();
+
+      try {
+        var email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+        var pass = document.getElementById('auth-pass').value || '';
+        var session = null;
+
+        if (mode === 'register') {
+          var name = (document.getElementById('auth-name').value || '').trim();
+          var pass2 = document.getElementById('auth-pass2').value || '';
+          name = validateName(name);
+          email = normalizeEmail(email);
+          if (!isValidEmail(email)) throw new Error('Укажите корректный email');
+          validatePassword(pass);
+          if (pass !== pass2) throw new Error('Пароли не совпадают');
+
+          var serverUrl = getServerUrl();
+          if (serverUrl) {
+            try {
+              session = await tryServerAuth('register', { email: email, password: pass, name: name });
+            } catch (srvErr) {
+              console.warn('Server register failed, fallback local:', srvErr.message);
+              session = await localRegister(email, pass, name);
+              // message will flash briefly before reload — ok
+            }
+          } else {
+            session = await localRegister(email, pass, name);
+          }
+        } else {
+          email = normalizeEmail(email);
+          if (!email || !pass) throw new Error('Введите email и пароль');
+          if (!isValidEmail(email)) throw new Error('Укажите корректный email');
+          var serverUrl2 = getServerUrl();
+          if (serverUrl2) {
+            try {
+              session = await tryServerAuth('login', { email: email, password: pass });
+            } catch (srvErr) {
+              console.warn('Server login failed, fallback local:', srvErr.message);
+              try {
+                session = await localLogin(email, pass);
+              } catch (localErr) {
+                throw new Error('Сервер: ' + srvErr.message + '. Локально: ' + localErr.message);
+              }
+            }
+          } else {
+            session = await localLogin(email, pass);
+          }
+        }
+
+        setSession(session);
+        document.getElementById('auth-pass').value = '';
+        var p2 = document.getElementById('auth-pass2'); if (p2) p2.value = '';
+        location.reload();
+      } catch (err) {
+        showErr(err.message || 'Ошибка');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.__vpGuestEnter = function () {
+      setSession({ id: 'guest', email: null, name: 'Гость', isGuest: true, source: 'guest' });
+      location.reload();
+    };
+
+    window.__vpOpenHelp = function () {
+      var m = document.getElementById('help-modal');
+      if (m) m.classList.add('show');
+    };
+    window.__vpCloseHelp = function () {
+      var m = document.getElementById('help-modal');
+      if (m) m.classList.remove('show');
+    };
+    // Help modal controls (work even before main app boots)
+    try {
+      var helpClose = document.getElementById('help-close');
+      if (helpClose) helpClose.addEventListener('click', window.__vpCloseHelp);
+      var helpModal = document.getElementById('help-modal');
+      if (helpModal) {
+        helpModal.addEventListener('click', function (e) {
+          if (e.target === helpModal) window.__vpCloseHelp();
+        });
+        helpModal.querySelectorAll('[data-help-jump]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = 'help-' + btn.getAttribute('data-help-jump');
+            var target = document.getElementById(id);
+            var body = document.getElementById('help-body');
+            if (target && body) {
+              // scroll the modal body area
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          var hm = document.getElementById('help-modal');
+          if (hm && hm.classList.contains('show')) window.__vpCloseHelp();
+        }
+      });
+    } catch (e) {}
+
+    // Prefill server url + badge
+    try {
+      var si = document.getElementById('auth-server');
+      if (si) {
+        si.value = getServerUrl();
+        si.addEventListener('change', function () {
+          setServerUrl(si.value);
+          updateBadge();
+        });
+      }
+      updateBadge();
+    } catch (e) {}
+
+    // Enter key submits
+    ['auth-email', 'auth-pass', 'auth-pass2', 'auth-name'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && window.__vpAuthSubmit) window.__vpAuthSubmit();
+      });
+    });
+
+    // If already logged in — hide auth screen
+    var session = getSession();
+    if (session && session.id) {
+      var auth = document.getElementById('auth-screen');
+      var shell = document.getElementById('app-shell');
+      if (auth) auth.classList.add('hidden');
+      if (shell) shell.classList.remove('locked');
+      window.__vpSession = session;
+    } else {
+      var auth2 = document.getElementById('auth-screen');
+      if (auth2) auth2.classList.remove('hidden');
+      var shell2 = document.getElementById('app-shell');
+      if (shell2) shell2.classList.add('locked');
+    }
+  })();
+  </script>
+
+  <script>
+  window.__vpErr = null;
+  window.onerror = function (msg, src, line, col, err) {
+    window.__vpErr = String(msg) + ' @' + line + ':' + col;
+    return false;
+  };
+  try { (function () {
+    window.__vpBoot = 'start';
+    // ===================================================================
+    // Константы домена: палитра, типы блоков, статусы
+    // ===================================================================
+    var COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#6366f1'];
+    window.__vpBoot = 'colors';
+
+    const TYPES = [
+      { id: 'idea',     label: 'Идея',     cls: 'type-idea' },
+      { id: 'task',     label: 'Задача',   cls: 'type-task' },
+      { id: 'question', label: 'Вопрос',   cls: 'type-question' },
+      { id: 'solution', label: 'Решение',  cls: 'type-solution' },
+      { id: 'bug',      label: 'Баг',      cls: 'type-bug' },
+      { id: 'note',     label: 'Заметка',  cls: 'type-note' },
+      { id: 'image',    label: 'Картинка', cls: 'type-image' }
+    ];
+
+    const STATUSES = [
+      { id: 'todo',     label: 'Todo',     cls: 'status-todo' },
+      { id: 'progress', label: 'В работе', cls: 'status-progress' },
+      { id: 'done',     label: 'Готово',   cls: 'status-done' }
+    ];
+
+    const SCHEMA_VERSION = 4; // v3: без AI-полей · v4: + AI-фичи (связи/фокус/план не хранятся в файле)
+
+    // ===================================================================
+    // AI-промпты: централизованно, чтобы было проще редактировать/тюнить
+    // ===================================================================
+    const AI_SYSTEM_PROMPT = 'Ты помощник для визуального планирования проектов. ' +
+      'Отвечай только тем форматом, который указан в запросе (JSON или markdown), ' +
+      'без пояснений до/после и без markdown-заборов (```).';
+
+    const AI_PROMPTS = {
+      breakdown: function (node) {
+        return 'Заголовок блока: "' + node.title + '"\nОписание: "' + (node.desc || '') +
+          '"\n\nРазбей это на 3-6 конкретных, выполнимых подзадач. Ответь СТРОГО в формате JSON-массива строк ' +
+          'на русском языке, без пояснений и без markdown-разметки. Пример: ["Сделать X", "Сделать Y"]';
+      },
+      nextSteps: function (node) {
+        return 'Заголовок блока: "' + node.title + '"\nОписание: "' + (node.desc || '') +
+          '"\n\nПредложи 2-4 конкретных СЛЕДУЮЩИХ ШАГА — что логично сделать дальше, отталкиваясь от этого блока. ' +
+          'Ответь СТРОГО в формате JSON-массива строк на русском языке, без пояснений. Пример: ["Проверить X", "Написать Y"]';
+      },
+      findSimilar: function (node, others) {
+        return 'Текущий блок: "' + node.title + ': ' + (node.desc || '') + '"\n\nОстальные блоки (JSON): ' +
+          JSON.stringify(others) + '\n\nНайди блоки, наиболее близкие по смыслу к текущему (похожая тема, ' +
+          'дублирование, тесная связь). Ответь СТРОГО JSON-массивом id из списка, максимум 5 штук, например: [3, 7]. ' +
+          'Если похожих нет — верни [].';
+      },
+      reformulate: function (node) {
+        return 'Заголовок блока: "' + node.title + '"\nОписание: "' + (node.desc || '') +
+          '"\n\nПереформулируй это двумя способами на русском языке: 1) как чёткую ЦЕЛЬ (желаемый результат) ' +
+          '2) как конкретную ЗАДАЧУ (действие к выполнению). Ответь СТРОГО JSON вида ' +
+          '{"goal":{"title":"...","desc":"..."},"task":{"title":"...","desc":"..."}}';
+      },
+      suggestConnections: function (list, existing) {
+        return 'Блоки доски (JSON): ' + JSON.stringify(list) + '\nСуществующие связи (пары id): ' +
+          JSON.stringify(existing) + '\n\nПредложи новые смысловые связи между блоками, которых ещё нет в списке ' +
+          'существующих. Верни СТРОГО JSON-массив объектов вида {"from": id, "to": id}, максимум 8 штук. ' +
+          'Не дублируй существующие связи и не соединяй блок сам с собой.';
+      },
+      makePlan: function (list) {
+        return 'Вот блоки с доски планирования (JSON): ' + JSON.stringify(list) +
+          '\n\nПревращи их в единый структурированный план: логичный порядок, при необходимости сгруппируй по ' +
+          'этапам. Ответь ТОЛЬКО в формате Markdown-чеклиста на русском языке (используй заголовки "## Этап ..." ' +
+          'и пункты "- [ ] ..."), без пояснений до или после.';
+      }
+    };
+
+    let projects = {};
+    let currentProjectId = null;
+    let nodes = [];
+    let connections = [];
+    let nextId = 1;
+    let selectedId = null;
+    let connectMode = false;
+    let connectFrom = null;
+    let searchQuery = '';
+
+    let offsetX = 0, offsetY = 0, scale = 1;
+    const MIN_SCALE = 0.2, MAX_SCALE = 2.5;
+
+    let focusMode = false;
+    let multiSelectMode = false;
+    let multiSelected = new Set();
+    let suggestedConnections = [];
+    let theme = 'dark';
+    let undoStack = [];
+    const UNDO_LIMIT = 20;
+    const AI_MODEL = 'claude-sonnet-4-6';
+
+    // ===================================================================
+    // Auth: локальные аккаунты (данные и хеш пароля только на устройстве)
+    // ===================================================================
+    let currentUser = null; // { id, email, name }
+    let authMode = 'login'; // 'login' | 'register'
+
+    function storageGet(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+    function storageSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function bufToHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, '0');
+      }).join('');
+    }
+    function hexToBuf(hex) {
+      var arr = new Uint8Array(hex.length / 2);
+      for (var i = 0; i < arr.length; i++) arr[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return arr.buffer;
+    }
+
+    async function hashPassword(password, saltHex) {
+      var enc = new TextEncoder();
+      var salt = saltHex
+        ? new Uint8Array(hexToBuf(saltHex))
+        : crypto.getRandomValues(new Uint8Array(16));
+      var keyMaterial = await crypto.subtle.importKey(
+        'raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']
+      );
+      var bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        256
+      );
+      return {
+        hash: bufToHex(bits),
+        salt: saltHex || bufToHex(salt.buffer || salt)
+      };
+    }
+
+    function loadUsers() {
+      return storageGet('vp_users_v1', {});
+    }
+    function saveUsers(users) {
+      storageSet('vp_users_v1', users);
+    }
+    function loadSession() {
+      return storageGet('vp_session_v1', null);
+    }
+    function saveSession(session) {
+      if (session) storageSet('vp_session_v1', session);
+      else try { localStorage.removeItem('vp_session_v1'); } catch (e) {}
+    }
+
+    function projectsKey() {
+      return currentUser ? ('vp_projects_' + currentUser.id) : 'vp_projects_guest';
+    }
+    function currentKey() {
+      return currentUser ? ('vp_current_' + currentUser.id) : 'vp_current_guest';
+    }
+
+    function showAuthError(msg) {
+      var el = document.getElementById('auth-error');
+      if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.add('show');
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+      document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+      document.getElementById('field-name').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('field-pass2').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('auth-submit').textContent = mode === 'login' ? 'Войти' : 'Создать аккаунт';
+      document.getElementById('auth-pass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+      showAuthError('');
+    }
+
+    function updateUserChip() {
+      if (!currentUser) return;
+      var name = currentUser.name || currentUser.email || (currentUser.isGuest ? 'Гость' : '?');
+      var nameEl = document.getElementById('user-name');
+      var avEl = document.getElementById('user-avatar');
+      var chip = document.getElementById('user-chip');
+      if (nameEl) nameEl.textContent = name;
+      if (avEl) avEl.textContent = (name.charAt(0) || '?').toUpperCase();
+      if (chip) {
+        var src = currentUser.source || (currentUser.isGuest ? 'guest' : 'local');
+        chip.title = (currentUser.email || name) + ' · ' + (
+          src === 'server' ? 'сервер' : src === 'guest' ? 'гость' : 'локально'
+        );
+      }
+    }
+
+    function enterApp() {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('locked');
+      updateUserChip();
+      loadProjects();
+    }
+
+    function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+      document.getElementById('app-shell').classList.add('locked');
+    }
+
+    function logoutUser() {
+      try { saveProjects(); } catch (e) {}
+      currentUser = null;
+      saveSession(null);
+      projects = {};
+      nodes = [];
+      connections = [];
+      currentProjectId = null;
+      document.querySelectorAll('.node').forEach(function (el) { el.remove(); });
+      // full reload keeps bootstrap + auth screen in sync
+      location.reload();
+    }
+
+    function restoreSession() {
+      // Prefer session already validated by bootstrap
+      if (window.__vpSession && window.__vpSession.id) {
+        currentUser = window.__vpSession;
+        return true;
+      }
+      var s = loadSession();
+      if (!s || !s.id) return false;
+      // Guest sessions are valid without a local user record
+      if (s.isGuest || s.id === 'guest') {
+        currentUser = { id: 'guest', email: null, name: s.name || 'Гость', isGuest: true, source: 'guest' };
+        return true;
+      }
+      // Server-sourced sessions may not have a local password record
+      if (s.source === 'server' || s.token) {
+        currentUser = { id: s.id, email: s.email, name: s.name, token: s.token, source: 'server' };
+        return true;
+      }
+      // Local account: verify against stored users
+      if (!s.email) return false;
+      var users = loadUsers();
+      var rec = users[s.email];
+      if (!rec || rec.id !== s.id) {
+        saveSession(null);
+        return false;
+      }
+      currentUser = { id: rec.id, email: rec.email, name: rec.name, source: 'local' };
+      return true;
+    }
+    window.__vpBoot = 'auth-fns';
+
+    // ===================================================================
+    // Небольшие утилиты: debounce / rAF-throttle
+    // ===================================================================
+    function debounce(fn, wait) {
+      var timer = null;
+      return function () {
+        var ctx = this, args = arguments;
+        clearTimeout(timer);
+        timer = setTimeout(function () { fn.apply(ctx, args); }, wait);
+      };
+    }
+
+    var connRAF = null;
+    function scheduleRenderConnections() {
+      if (connRAF) return;
+      connRAF = requestAnimationFrame(function () { connRAF = null; renderConnections(); });
+    }
+
+    var debouncedSave = debounce(function () { saveProjects(); }, 500);
+    window.__vpBoot = 'debounce-ok';
+
+    // ===================================================================
+    // Undo
+    // ===================================================================
+    function pushUndo() {
+      try {
+        undoStack.push(JSON.stringify({ nodes: nodes, connections: connections, nextId: nextId }));
+        if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+      } catch (e) {}
+    }
+    function undo() {
+      if (!undoStack.length) return;
+      var snap = JSON.parse(undoStack.pop());
+      nodes = snap.nodes; connections = snap.connections; nextId = snap.nextId;
+      selectedId = null; connectFrom = null; multiSelected.clear();
+      document.querySelectorAll('.node').forEach(function (el) { el.remove(); });
+      renderAll(); updateMultiSelectBar(); updateStatus(); saveProjects();
+    }
+    window.__vpBoot = 'undo-ok';
+
+    // ===================================================================
+    // Тема
+    // ===================================================================
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', theme);
+      var icon = document.getElementById('theme-icon');
+      if (icon) icon.textContent = theme === 'dark' ? '☾' : '☀';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0f16' : '#f4f5f7');
+    }
+    function toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      try { localStorage.setItem('vp_theme', theme); } catch (e) {}
+    }
+    window.__vpBoot = 'theme-ok';
+
+    var dragNode = null;
+    var panState = null;
+    var lastPinchDist = null;
+
+    var canvas = document.getElementById('canvas');
+    var svg = document.getElementById('svg-layer');
+    var workspace = document.getElementById('workspace');
+    var statusEl = document.getElementById('status');
+    var projectSelect = document.getElementById('project-select');
+    window.__vpBoot = 'dom-refs';
+
+    function loadProjects() {
+      if (!currentUser) return;
+      try {
+        const raw = localStorage.getItem(projectsKey());
+        if (raw) projects = JSON.parse(raw);
+        else projects = {};
+      } catch (e) { projects = {}; }
+      if (!Object.keys(projects).length) {
+        const id = 'p_' + Date.now();
+        const p = makeEmptyProject('Мой первый проект');
+        // Стартовые блоки только для нового аккаунта (пустого хранилища)
+        p.nodes = [
+          { id: 1, x: 180, y: 140, title: 'Главная идея', desc: 'Опиши цель проекта', color: COLORS[0], type: 'idea', status: 'todo', imageData: null },
+          { id: 2, x: 480, y: 140, title: 'Первая задача', desc: 'Что нужно сделать в первую очередь', color: COLORS[1], type: 'task', status: 'todo', imageData: null },
+          { id: 3, x: 330, y: 320, title: 'Открытый вопрос', desc: 'Что ещё непонятно?', color: COLORS[2], type: 'question', status: 'todo', imageData: null }
+        ];
+        p.connections = [{ from: 1, to: 2 }, { from: 1, to: 3 }];
+        p.nextId = 4;
+        p.id = id;
+        projects[id] = p;
+        currentProjectId = id;
+        // Сначала подгружаем в память, потом сохраняем — иначе saveProjects
+        // затрёт seed пустым глобальным массивом nodes
+        loadCurrentProject();
+        saveProjects();
+      } else {
+        currentProjectId = localStorage.getItem(currentKey()) || Object.keys(projects)[0];
+        if (!projects[currentProjectId]) currentProjectId = Object.keys(projects)[0];
+        loadCurrentProject();
+      }
+      refreshProjectSelect();
+    }
+
+    function makeEmptyProject(name) {
+      return {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+        name: name || 'Новый проект',
+        created: new Date().toISOString(),
+        updated: new Date().toISOString(),
+        nodes: [],
+        connections: [],
+        nextId: 1,
+        view: { offsetX: 40, offsetY: 40, scale: 1 }
+      };
+    }
+
+    function saveProjects() {
+      if (!currentUser) return;
+      if (currentProjectId && projects[currentProjectId]) {
+        const p = projects[currentProjectId];
+        p.nodes = nodes;
+        p.connections = connections;
+        p.nextId = nextId;
+        p.view = { offsetX: offsetX, offsetY: offsetY, scale: scale };
+        p.updated = new Date().toISOString();
+      }
+      try {
+        localStorage.setItem(projectsKey(), JSON.stringify(projects));
+        localStorage.setItem(currentKey(), currentProjectId);
+      } catch (e) {}
+    }
+
+    function loadCurrentProject() {
+      const p = projects[currentProjectId];
+      if (!p) return;
+      nodes = (p.nodes || []).slice(0, 500).map(function (n, i) {
+        return sanitizeNode(n, i + 1);
+      });
+      var validIds = {};
+      nodes.forEach(function (n) { validIds[n.id] = 1; });
+      connections = sanitizeConnections(p.connections, validIds);
+      nextId = p.nextId || (safeMaxId(nodes) + 1);
+      if (nextId <= safeMaxId(nodes)) nextId = safeMaxId(nodes) + 1;
+      if (p.view) {
+        offsetX = p.view.offsetX || 0;
+        offsetY = p.view.offsetY || 0;
+        scale = p.view.scale || 1;
+      } else {
+        offsetX = 40; offsetY = 40; scale = 1;
+      }
+      selectedId = null; connectFrom = null; connectMode = false;
+      document.getElementById('btn-connect').classList.remove('active');
+      document.querySelectorAll('.node').forEach(function (el) { el.remove(); });
+      applyTransform();
+      renderAll();
+      updateStatus();
+    }
+
+    function refreshProjectSelect() {
+      projectSelect.innerHTML = '';
+      Object.keys(projects).forEach(function (id) {
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.textContent = projects[id].name;
+        if (id === currentProjectId) opt.selected = true;
+        projectSelect.appendChild(opt);
+      });
+    }
+
+    function switchProject(id) {
+      if (id === currentProjectId) return;
+      saveProjects();
+      currentProjectId = id;
+      loadCurrentProject();
+      refreshProjectSelect();
+      saveProjects();
+    }
+
+    function applyTransform() {
+      canvas.style.transform = 'translate(' + offsetX + 'px,' + offsetY + 'px) scale(' + scale + ')';
+      updateStatus();
+      updateMinimap();
+    }
+
+    function screenToWorld(sx, sy) {
+      const rect = workspace.getBoundingClientRect();
+      return {
+        x: (sx - rect.left - offsetX) / scale,
+        y: (sy - rect.top - offsetY) / scale
+      };
+    }
+
+    function addNode(x, y, title, desc, color, imageData, type) {
+      const id = nextId++;
+      const node = sanitizeNode({
+        id: id, x: x, y: y,
+        title: title || (imageData ? 'Изображение' : 'Новый блок'),
+        desc: desc || '',
+        color: color || COLORS[Math.floor(Math.random() * COLORS.length)],
+        type: type || (imageData ? 'image' : 'note'),
+        status: 'todo',
+        imageData: imageData || null
+      }, id);
+      node.id = id;
+      nodes.push(node);
+      renderNode(node);
+      updateStatus();
+      saveProjects();
+      return node;
+    }
+
+    function getTypeInfo(typeId) {
+      return TYPES.find(function (t) { return t.id === typeId; }) || TYPES[5];
+    }
+
+    function getStatusInfo(statusId) {
+      return STATUSES.find(function (s) { return s.id === statusId; }) || STATUSES[0];
+    }
+
+    function renderNode(node) {
+      let el = document.getElementById('node-' + node.id);
+      const typeInfo = getTypeInfo(node.type);
+      const statusInfo = getStatusInfo(node.status);
+
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'node' + (node.imageData ? ' image-node' : '');
+        el.id = 'node-' + node.id;
+        el.dataset.id = node.id;
+        canvas.appendChild(el);
+
+        el.innerHTML =
+          '<div class="node-header">' +
+            '<span class="node-type-badge ' + typeInfo.cls + '">' + typeInfo.label + '</span>' +
+            '<input class="node-title" value="' + escapeHtml(node.title) + '" />' +
+          '</div>' +
+          '<div class="node-meta">' +
+            '<span class="node-status ' + statusInfo.cls + '" data-action="status">' + statusInfo.label + '</span>' +
+          '</div>' +
+          (sanitizeImageData(node.imageData) ? '<div class="node-image-wrap"><img src="' + sanitizeImageData(node.imageData) + '" alt="" draggable="false" /></div>' : '') +
+          '<div class="node-body">' +
+            '<textarea class="node-desc" placeholder="Описание..." rows="2">' + escapeHtml(node.desc) + '</textarea>' +
+          '</div>' +
+          '<div class="node-actions">' +
+            '<select data-action="type" title="Тип">' +
+              TYPES.map(function (t) {
+                return '<option value="' + t.id + '"' + (t.id === node.type ? ' selected' : '') + '>' + t.label + '</option>';
+              }).join('') +
+            '</select>' +
+            '<button data-action="color" type="button" title="Цвет">🎨</button>' +
+            '<button data-action="duplicate" type="button" title="Дублировать">⧉</button>' +
+            '<button data-action="ai-toggle" type="button" title="AI-помощник">✨</button>' +
+            '<button data-action="delete" type="button" title="Удалить">✕</button>' +
+          '</div>' +
+          '<div class="node-ai-row" data-role="ai-row">' +
+            '<button data-action="ai-breakdown" type="button">✂️ Задачи</button>' +
+            '<button data-action="ai-next" type="button">➡️ Шаги</button>' +
+            '<button data-action="ai-similar" type="button">🔍 Похожие</button>' +
+            '<button data-action="ai-reformulate" type="button">🎯 Формулировка</button>' +
+          '</div>';
+
+        const titleInput = el.querySelector('.node-title');
+        const descInput = el.querySelector('.node-desc');
+        titleInput.addEventListener('input', function () { node.title = titleInput.value; debouncedSave(); });
+        descInput.addEventListener('input', function () { node.desc = descInput.value; debouncedSave(); });
+
+        ['touchstart', 'mousedown'].forEach(function (ev) {
+          titleInput.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+          descInput.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+        });
+
+        el.addEventListener('mousedown', onNodeDown);
+        el.addEventListener('touchstart', onNodeDown, { passive: false });
+        el.addEventListener('click', onNodeClick);
+
+        el.querySelector('[data-action="delete"]').addEventListener('click', function (e) {
+          e.stopPropagation(); deleteNode(node.id);
+        });
+        el.querySelector('[data-action="duplicate"]').addEventListener('click', function (e) {
+          e.stopPropagation();
+          pushUndo();
+          const copy = addNode(node.x + 40, node.y + 40, node.title + ' (копия)', node.desc, node.color, node.imageData, node.type);
+          copy.status = node.status;
+          renderNode(copy);
+          renderAll();
+          updateStatus();
+          saveProjects();
+        });
+        el.querySelector('[data-action="color"]').addEventListener('click', function (e) {
+          e.stopPropagation(); openColorModal(node.id);
+        });
+        el.querySelector('[data-action="status"]').addEventListener('click', function (e) {
+          e.stopPropagation();
+          cycleStatus(node);
+        });
+        el.querySelector('[data-action="type"]').addEventListener('change', function (e) {
+          e.stopPropagation();
+          node.type = e.target.value;
+          const badge = el.querySelector('.node-type-badge');
+          const info = getTypeInfo(node.type);
+          badge.className = 'node-type-badge ' + info.cls;
+          badge.textContent = info.label;
+          saveProjects();
+        });
+        el.querySelector('[data-action="type"]').addEventListener('mousedown', function (e) { e.stopPropagation(); });
+        el.querySelector('[data-action="type"]').addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+
+        el.querySelector('[data-action="ai-toggle"]').addEventListener('click', function (e) {
+          e.stopPropagation();
+          el.querySelector('.node-ai-row').classList.toggle('show');
+        });
+        el.querySelector('[data-action="ai-breakdown"]').addEventListener('click', function (e) {
+          e.stopPropagation(); aiBreakdown(node);
+        });
+        el.querySelector('[data-action="ai-next"]').addEventListener('click', function (e) {
+          e.stopPropagation(); aiNextSteps(node);
+        });
+        el.querySelector('[data-action="ai-similar"]').addEventListener('click', function (e) {
+          e.stopPropagation(); aiFindSimilar(node);
+        });
+        el.querySelector('[data-action="ai-reformulate"]').addEventListener('click', function (e) {
+          e.stopPropagation(); aiReformulate(node);
+        });
+      }
+
+      el.style.left = node.x + 'px';
+      el.style.top = node.y + 'px';
+      el.style.borderColor = node.color;
+
+      const titleInputEl = el.querySelector('.node-title');
+      if (titleInputEl && document.activeElement !== titleInputEl) titleInputEl.value = node.title;
+      const descInputEl = el.querySelector('.node-desc');
+      if (descInputEl && document.activeElement !== descInputEl) descInputEl.value = node.desc;
+
+      const focusIds = getFocusRelatedIds();
+      el.classList.toggle('focus-hidden', !!focusIds && !focusIds.has(node.id));
+      el.classList.toggle('multi-selected', multiSelected.has(node.id));
+
+      const badge = el.querySelector('.node-type-badge');
+      if (badge) {
+        badge.className = 'node-type-badge ' + typeInfo.cls;
+        badge.textContent = typeInfo.label;
+      }
+      const statusBadge = el.querySelector('.node-status');
+      if (statusBadge) {
+        statusBadge.className = 'node-status ' + statusInfo.cls;
+        statusBadge.textContent = statusInfo.label;
+      }
+
+      el.classList.toggle('selected', selectedId === node.id);
+      el.classList.toggle('connecting', connectFrom === node.id);
+
+      const match = !searchQuery || 
+        (node.title + ' ' + node.desc + ' ' + typeInfo.label).toLowerCase().indexOf(searchQuery) !== -1;
+      el.classList.toggle('dimmed', !match);
+    }
+
+    function cycleStatus(node) {
+      const idx = STATUSES.findIndex(function (s) { return s.id === node.status; });
+      node.status = STATUSES[(idx + 1) % STATUSES.length].id;
+      renderNode(node);
+      saveProjects();
+    }
+
+    function renderAll() {
+      document.querySelectorAll('.node').forEach(function (el) {
+        const id = +el.dataset.id;
+        if (!nodes.find(function (n) { return n.id === id; })) el.remove();
+      });
+      nodes.forEach(renderNode);
+      renderConnections();
+      updateMinimap();
+    }
+
+    // ===================================================================
+    // Минимапа: клик — переход к точке; прямоугольник — текущий видимый экран
+    // ===================================================================
+    const minimapEl = document.getElementById('minimap');
+    function updateMinimap() {
+      if (!minimapEl) return;
+      minimapEl.innerHTML = '';
+      const rect = workspace.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const viewMin = screenToWorld(rect.left, rect.top);
+      const viewMax = screenToWorld(rect.right, rect.bottom);
+
+      let minX = viewMin.x, minY = viewMin.y, maxX = viewMax.x, maxY = viewMax.y;
+      nodes.forEach(function (n) {
+        minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + 210); maxY = Math.max(maxY, n.y + 140);
+      });
+      const pad = 60;
+      minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+      const worldW = Math.max(1, maxX - minX), worldH = Math.max(1, maxY - minY);
+      const mmW = 150, mmH = 100;
+      const mScale = Math.min(mmW / worldW, mmH / worldH);
+      const offX = (158 - worldW * mScale) / 2;
+      const offY = (108 - worldH * mScale) / 2;
+
+      function toMM(x, y) {
+        return { x: offX + (x - minX) * mScale, y: offY + (y - minY) * mScale };
+      }
+
+      nodes.forEach(function (n) {
+        const p = toMM(n.x + 95, n.y + 60);
+        const dot = document.createElement('div');
+        dot.className = 'minimap-node';
+        dot.style.left = p.x + 'px'; dot.style.top = p.y + 'px';
+        dot.style.background = n.color;
+        minimapEl.appendChild(dot);
+      });
+
+      const vp1 = toMM(viewMin.x, viewMin.y);
+      const vp2 = toMM(viewMax.x, viewMax.y);
+      const view = document.createElement('div');
+      view.className = 'minimap-viewport';
+      view.style.left = vp1.x + 'px'; view.style.top = vp1.y + 'px';
+      view.style.width = Math.max(4, vp2.x - vp1.x) + 'px';
+      view.style.height = Math.max(4, vp2.y - vp1.y) + 'px';
+      minimapEl.appendChild(view);
+
+      minimapEl.dataset.minX = minX; minimapEl.dataset.minY = minY;
+      minimapEl.dataset.scale = mScale; minimapEl.dataset.offX = offX; minimapEl.dataset.offY = offY;
+    }
+    if (minimapEl) {
+      minimapEl.addEventListener('click', function (e) {
+        const r = minimapEl.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        const minX = parseFloat(minimapEl.dataset.minX || '0');
+        const minY = parseFloat(minimapEl.dataset.minY || '0');
+        const mScale = parseFloat(minimapEl.dataset.scale || '1');
+        const offX = parseFloat(minimapEl.dataset.offX || '0');
+        const offY = parseFloat(minimapEl.dataset.offY || '0');
+        const worldX = minX + (mx - offX) / mScale;
+        const worldY = minY + (my - offY) / mScale;
+        const wrect = workspace.getBoundingClientRect();
+        offsetX = wrect.width / 2 - worldX * scale;
+        offsetY = wrect.height / 2 - worldY * scale;
+        applyTransform();
+      });
+    }
+
+    function deleteNode(id) {
+      pushUndo();
+      nodes = nodes.filter(function (n) { return n.id !== id; });
+      connections = connections.filter(function (c) { return c.from !== id && c.to !== id; });
+      if (selectedId === id) selectedId = null;
+      if (connectFrom === id) connectFrom = null;
+      multiSelected.delete(id);
+      updateMultiSelectBar();
+      const el = document.getElementById('node-' + id);
+      if (el) el.remove();
+      renderConnections();
+      updateStatus();
+      saveProjects();
+    }
+
+    function getFocusRelatedIds() {
+      if (!focusMode || selectedId === null) return null;
+      const ids = new Set([selectedId]);
+      connections.forEach(function (c) {
+        if (c.from === selectedId) ids.add(c.to);
+        if (c.to === selectedId) ids.add(c.from);
+      });
+      return ids;
+    }
+
+    function flashLastConnection() {
+      const idx = connections.length - 1;
+      const path = svg.querySelector('path[data-conn-index="' + idx + '"][data-role="visible"]');
+      if (path) path.classList.add('conn-appear');
+    }
+
+    function connColor() {
+      return theme === 'light' ? '#9aa3b5' : '#4b5e7a';
+    }
+
+    // ---------- Obstacle-aware edge routing ----------
+    var ROUTE_PAD = 18; // gap between line and node edge
+
+    function getNodeBox(node) {
+      var el = document.getElementById('node-' + node.id);
+      var w = el && el.offsetWidth ? el.offsetWidth : 200;
+      var h = el && el.offsetHeight ? el.offsetHeight : 130;
+      return {
+        id: node.id,
+        left: node.x - ROUTE_PAD,
+        top: node.y - ROUTE_PAD,
+        right: node.x + w + ROUTE_PAD,
+        bottom: node.y + h + ROUTE_PAD,
+        cx: node.x + w / 2,
+        cy: node.y + h / 2,
+        w: w,
+        h: h
+      };
+    }
+
+    // Point on the border of a box facing toward (tx, ty)
+    function anchorOnBox(box, tx, ty) {
+      var dx = tx - box.cx;
+      var dy = ty - box.cy;
+      if (dx === 0 && dy === 0) return { x: box.cx, y: box.cy };
+      var hw = (box.right - box.left) / 2 - ROUTE_PAD;
+      var hh = (box.bottom - box.top) / 2 - ROUTE_PAD;
+      // Use actual node size (without pad) for anchor on visible border
+      hw = box.w / 2;
+      hh = box.h / 2;
+      var sx = dx !== 0 ? hw / Math.abs(dx) : Infinity;
+      var sy = dy !== 0 ? hh / Math.abs(dy) : Infinity;
+      var s = Math.min(sx, sy);
+      return { x: box.cx + dx * s, y: box.cy + dy * s };
+    }
+
+    // Segment vs expanded AABB intersection (excluding endpoints near boxes)
+    function segmentHitsBox(x1, y1, x2, y2, box) {
+      // Liang-Barsky style quick reject + intersection test
+      var minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+      var minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+      if (maxX < box.left || minX > box.right || maxY < box.top || minY > box.bottom) return false;
+
+      // Check if either endpoint is clearly inside (shouldn't route through)
+      function inside(x, y) {
+        return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      }
+      // If both ends outside, test proper segment intersection with rect edges
+      var dx = x2 - x1, dy = y2 - y1;
+      if (dx === 0 && dy === 0) return inside(x1, y1);
+
+      // Parametric intersection with the four edges
+      var edges = [
+        [box.left, box.top, box.right, box.top],
+        [box.right, box.top, box.right, box.bottom],
+        [box.right, box.bottom, box.left, box.bottom],
+        [box.left, box.bottom, box.left, box.top]
+      ];
+      for (var i = 0; i < 4; i++) {
+        var e = edges[i];
+        var ex = e[2] - e[0], ey = e[3] - e[1];
+        var den = dx * ey - dy * ex;
+        if (Math.abs(den) < 1e-8) continue;
+        var t = ((e[0] - x1) * ey - (e[1] - y1) * ex) / den;
+        var u = ((e[0] - x1) * dy - (e[1] - y1) * dx) / den;
+        if (t >= 0.02 && t <= 0.98 && u >= 0 && u <= 1) return true;
+      }
+      // Center of segment inside box?
+      if (inside((x1 + x2) / 2, (y1 + y2) / 2)) return true;
+      return false;
+    }
+
+    function pathHitsAny(points, obstacles) {
+      for (var i = 0; i < points.length - 1; i++) {
+        for (var j = 0; j < obstacles.length; j++) {
+          if (segmentHitsBox(points[i].x, points[i].y, points[i + 1].x, points[i + 1].y, obstacles[j])) {
+            return obstacles[j];
+          }
+        }
+      }
+      return null;
+    }
+
+    // Candidate detour points around an obstacle box (corners + side mid-offsets)
+    function detourCandidates(box, fromPt, toPt) {
+      var midx = (box.left + box.right) / 2;
+      var midy = (box.top + box.bottom) / 2;
+      var pts = [
+        { x: box.left, y: box.top },
+        { x: box.right, y: box.top },
+        { x: box.right, y: box.bottom },
+        { x: box.left, y: box.bottom },
+        { x: midx, y: box.top },
+        { x: midx, y: box.bottom },
+        { x: box.left, y: midy },
+        { x: box.right, y: midy }
+      ];
+      // Prefer candidates on the side that shortens the path
+      pts.sort(function (a, b) {
+        var da = Math.hypot(a.x - fromPt.x, a.y - fromPt.y) + Math.hypot(a.x - toPt.x, a.y - toPt.y);
+        var db = Math.hypot(b.x - fromPt.x, b.y - fromPt.y) + Math.hypot(b.x - toPt.x, b.y - toPt.y);
+        return da - db;
+      });
+      return pts;
+    }
+
+    // Build a polyline from start to end that avoids obstacle boxes
+    function routeAround(start, end, obstacles, depth) {
+      if (depth === undefined) depth = 0;
+      if (depth > 5) return [start, end];
+
+      var hit = null;
+      for (var i = 0; i < obstacles.length; i++) {
+        if (segmentHitsBox(start.x, start.y, end.x, end.y, obstacles[i])) {
+          hit = obstacles[i];
+          break;
+        }
+      }
+      if (!hit) return [start, end];
+
+      var candidates = detourCandidates(hit, start, end);
+      var remaining = obstacles.filter(function (o) { return o.id !== hit.id; });
+
+      for (var c = 0; c < candidates.length; c++) {
+        var wp = candidates[c];
+        // Skip if waypoint itself is inside another obstacle
+        var blocked = false;
+        for (var k = 0; k < remaining.length; k++) {
+          var b = remaining[k];
+          if (wp.x >= b.left && wp.x <= b.right && wp.y >= b.top && wp.y <= b.bottom) {
+            blocked = true; break;
+          }
+        }
+        if (blocked) continue;
+
+        var leftPart = routeAround(start, wp, obstacles.filter(function (o) { return o.id !== hit.id; }), depth + 1);
+        var rightPart = routeAround(wp, end, obstacles.filter(function (o) { return o.id !== hit.id; }), depth + 1);
+        // Validate full path still reasonable
+        var combined = leftPart.concat(rightPart.slice(1));
+        if (!pathHitsAny(combined, [hit])) {
+          return combined;
+        }
+      }
+
+      // Fallback: push far around the obstacle on the shorter side
+      var mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+      var goUp = Math.abs(mid.y - hit.top) <= Math.abs(mid.y - hit.bottom);
+      var goLeft = Math.abs(mid.x - hit.left) <= Math.abs(mid.x - hit.right);
+      var alt = goUp
+        ? { x: mid.x, y: hit.top - 8 }
+        : { x: mid.x, y: hit.bottom + 8 };
+      // If vertical detour still bad, try horizontal
+      if (segmentHitsBox(start.x, start.y, alt.x, alt.y, hit) || segmentHitsBox(alt.x, alt.y, end.x, end.y, hit)) {
+        alt = goLeft ? { x: hit.left - 8, y: mid.y } : { x: hit.right + 8, y: mid.y };
+      }
+      return routeAround(start, alt, obstacles.filter(function (o) { return o.id !== hit.id; }), depth + 1)
+        .concat(routeAround(alt, end, obstacles.filter(function (o) { return o.id !== hit.id; }), depth + 1).slice(1));
+    }
+
+    // Smooth SVG path through waypoints (Catmull-Rom → cubic bezier)
+    function pointsToSmoothPath(pts) {
+      if (pts.length < 2) return '';
+      if (pts.length === 2) {
+        var dx = Math.abs(pts[1].x - pts[0].x);
+        var dy = Math.abs(pts[1].y - pts[0].y);
+        var curve = Math.min(70, Math.max(24, (dx + dy) * 0.22));
+        var c1x = pts[0].x + (pts[1].x > pts[0].x ? curve : -curve);
+        var c1y = pts[0].y;
+        var c2x = pts[1].x - (pts[1].x > pts[0].x ? curve : -curve);
+        var c2y = pts[1].y;
+        return 'M ' + pts[0].x + ' ' + pts[0].y +
+          ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + pts[1].x + ' ' + pts[1].y;
+      }
+      // Multi-point: convert to cubic beziers via Catmull-Rom
+      var d = 'M ' + pts[0].x + ' ' + pts[0].y;
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[Math.max(0, i - 1)];
+        var p1 = pts[i];
+        var p2 = pts[i + 1];
+        var p3 = pts[Math.min(pts.length - 1, i + 2)];
+        var c1x = p1.x + (p2.x - p0.x) / 6;
+        var c1y = p1.y + (p2.y - p0.y) / 6;
+        var c2x = p2.x - (p3.x - p1.x) / 6;
+        var c2y = p2.y - (p3.y - p1.y) / 6;
+        d += ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + p2.x + ' ' + p2.y;
+      }
+      return d;
+    }
+
+    function buildRoutedPath(fromNode, toNode, allBoxes) {
+      var fromBox = getNodeBox(fromNode);
+      var toBox = getNodeBox(toNode);
+      var start = anchorOnBox(fromBox, toBox.cx, toBox.cy);
+      var end = anchorOnBox(toBox, fromBox.cx, fromBox.cy);
+      var obstacles = allBoxes.filter(function (b) {
+        return b.id !== fromNode.id && b.id !== toNode.id;
+      });
+      var points = routeAround(start, end, obstacles, 0);
+      // Deduplicate consecutive identical points
+      var cleaned = [points[0]];
+      for (var i = 1; i < points.length; i++) {
+        if (Math.hypot(points[i].x - cleaned[cleaned.length - 1].x,
+                       points[i].y - cleaned[cleaned.length - 1].y) > 2) {
+          cleaned.push(points[i]);
+        }
+      }
+      return {
+        d: pointsToSmoothPath(cleaned),
+        start: cleaned[0],
+        end: cleaned[cleaned.length - 1],
+        points: cleaned
+      };
+    }
+
+    function renderConnections() {
+      svg.innerHTML = '';
+      const focusIds = getFocusRelatedIds();
+
+      // Precompute boxes once per frame
+      var allBoxes = nodes.map(getNodeBox);
+
+      connections.forEach(function (conn, idx) {
+        if (focusIds && (!focusIds.has(conn.from) || !focusIds.has(conn.to))) return;
+        const from = nodes.find(function (n) { return n.id === conn.from; });
+        const to = nodes.find(function (n) { return n.id === conn.to; });
+        if (!from || !to) return;
+        const fromEl = document.getElementById('node-' + from.id);
+        const toEl = document.getElementById('node-' + to.id);
+        if (!fromEl || !toEl) return;
+
+        var routed = buildRoutedPath(from, to, allBoxes);
+        var d = routed.d;
+        var fx = routed.start.x, fy = routed.start.y;
+        var tx = routed.end.x, ty = routed.end.y;
+
+        // Невидимая широкая "hit"-линия — по клику удаляет связь
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hit.setAttribute('d', d);
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '18');
+        hit.setAttribute('fill', 'none');
+        hit.setAttribute('class', 'conn-hit');
+        hit.style.pointerEvents = 'auto';
+        hit.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (confirm('Удалить связь между блоками?')) {
+            pushUndo();
+            connections = connections.filter(function (c) { return c !== conn; });
+            renderConnections(); updateStatus(); saveProjects();
+          }
+        });
+        svg.appendChild(hit);
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        line.setAttribute('d', d);
+        line.setAttribute('stroke', connColor());
+        line.setAttribute('stroke-width', '2.5');
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('stroke-linejoin', 'round');
+        line.setAttribute('class', 'conn-line');
+        line.setAttribute('data-conn-index', String(idx));
+        line.setAttribute('data-role', 'visible');
+        svg.appendChild(line);
+
+        // Arrow follows last segment direction
+        var pts = routed.points;
+        var pA = pts.length >= 2 ? pts[pts.length - 2] : { x: fx, y: fy };
+        var pB = pts[pts.length - 1];
+        var angle = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+        var ax = tx - Math.cos(angle) * 10;
+        var ay = ty - Math.sin(angle) * 10;
+        const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        const p2x = ax - 9 * Math.cos(angle - 0.4);
+        const p2y = ay - 9 * Math.sin(angle - 0.4);
+        const p3x = ax - 9 * Math.cos(angle + 0.4);
+        const p3y = ay - 9 * Math.sin(angle + 0.4);
+        arrow.setAttribute('points', ax + ',' + ay + ' ' + p2x + ',' + p2y + ' ' + p3x + ',' + p3y);
+        arrow.setAttribute('fill', connColor());
+        svg.appendChild(arrow);
+      });
+
+      suggestedConnections.forEach(function (p) {
+        if (focusIds && (!focusIds.has(p.from) || !focusIds.has(p.to))) return;
+        const from = nodes.find(function (n) { return n.id === p.from; });
+        const to = nodes.find(function (n) { return n.id === p.to; });
+        if (!from || !to) return;
+        const fromEl = document.getElementById('node-' + from.id);
+        const toEl = document.getElementById('node-' + to.id);
+        if (!fromEl || !toEl) return;
+        var routed = buildRoutedPath(from, to, allBoxes);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        line.setAttribute('d', routed.d);
+        line.setAttribute('stroke', '#f59e0b');
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke-dasharray', '6,5');
+        line.setAttribute('stroke-linecap', 'round');
+        line.setAttribute('opacity', '0.85');
+        svg.appendChild(line);
+      });
+    }
+
+    function getPointer(e) {
+      if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function tryConnectNode(id) {
+      if (connectFrom === null) {
+        connectFrom = id;
+        selectedId = id;
+        var n = nodes.find(function (x) { return x.id === id; });
+        statusEl.textContent = 'Связь: выбран «' + (n ? n.title : id) + '» — нажми второй блок';
+        renderAll();
+        return;
+      }
+      if (connectFrom === id) {
+        // Second click on same node — cancel selection
+        connectFrom = null;
+        statusEl.textContent = 'Режим связи: нажми первый блок, затем второй';
+        renderAll();
+        return;
+      }
+      const exists = connections.some(function (c) {
+        return (c.from === connectFrom && c.to === id) || (c.from === id && c.to === connectFrom);
+      });
+      if (!exists) {
+        pushUndo();
+        connections.push({ from: connectFrom, to: id });
+        connectFrom = null;
+        renderAll();
+        updateStatus();
+        saveProjects();
+        flashLastConnection();
+      } else {
+        // Already linked — reset and hint
+        connectFrom = null;
+        statusEl.textContent = 'Эти блоки уже связаны — выбери другой';
+        renderAll();
+        setTimeout(function () {
+          if (connectMode) statusEl.textContent = 'Режим связи: нажми первый блок, затем второй';
+        }, 1800);
+      }
+    }
+
+    function onNodeDown(e) {
+      const t = e.target;
+      // Allow typing/editing controls; but in connect mode any tap on the card counts
+      const isControl = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'BUTTON' || t.tagName === 'SELECT';
+      if (isControl && !connectMode) return;
+
+      const id = +e.currentTarget.dataset.id;
+      const node = nodes.find(function (n) { return n.id === id; });
+      if (!node) return;
+
+      // --- Connect mode: select two nodes to link ---
+      if (connectMode) {
+        e.preventDefault();
+        e.stopPropagation();
+        tryConnectNode(id);
+        return;
+      }
+
+      if (isControl || t.tagName === 'IMG' || t.tagName === 'SPAN') return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (multiSelectMode) {
+        if (multiSelected.has(id)) multiSelected.delete(id); else multiSelected.add(id);
+        updateMultiSelectBar();
+        renderAll();
+        return;
+      }
+      selectedId = id;
+      renderAll();
+      pushUndo();
+      const ptr = getPointer(e);
+      dragNode = { id: id, startX: ptr.x, startY: ptr.y, origX: node.x, origY: node.y };
+    }
+
+    function updateMultiSelectBar() {
+      const bar = document.getElementById('multiselect-bar');
+      if (multiSelectMode && multiSelected.size > 0) {
+        bar.style.display = 'flex';
+        document.getElementById('multiselect-count').textContent = multiSelected.size;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    // Keep click handler as fallback (desktop)
+    function onNodeClick(e) {
+      if (!connectMode) return;
+      // Already handled in onNodeDown for reliability; ignore duplicate click
+      e.stopPropagation();
+    }
+
+    function onWorkspaceDown(e) {
+      if (e.target !== workspace && e.target !== canvas && e.target !== svg) return;
+      e.preventDefault();
+      selectedId = null;
+      if (connectMode) connectFrom = null;
+      renderAll();
+      const ptr = getPointer(e);
+      panState = { startX: ptr.x, startY: ptr.y, origOffsetX: offsetX, origOffsetY: offsetY };
+      workspace.classList.add('panning');
+    }
+
+    function onPointerMove(e) {
+      if (e.touches && e.touches.length === 2) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (lastPinchDist !== null) {
+          const delta = dist / lastPinchDist;
+          const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * delta));
+          const rect = workspace.getBoundingClientRect();
+          const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+          offsetX = midX - (midX - offsetX) * (newScale / scale);
+          offsetY = midY - (midY - offsetY) * (newScale / scale);
+          scale = newScale;
+          applyTransform();
+        }
+        lastPinchDist = dist;
+        return;
+      }
+      lastPinchDist = null;
+
+      if (dragNode) {
+        e.preventDefault();
+        const ptr = getPointer(e);
+        const dx = (ptr.x - dragNode.startX) / scale;
+        const dy = (ptr.y - dragNode.startY) / scale;
+        const node = nodes.find(function (n) { return n.id === dragNode.id; });
+        if (node) {
+          node.x = dragNode.origX + dx;
+          node.y = dragNode.origY + dy;
+          const el = document.getElementById('node-' + node.id);
+          if (el) { el.style.left = node.x + 'px'; el.style.top = node.y + 'px'; }
+          scheduleRenderConnections();
+        }
+        return;
+      }
+      if (panState) {
+        e.preventDefault();
+        const ptr = getPointer(e);
+        offsetX = panState.origOffsetX + (ptr.x - panState.startX);
+        offsetY = panState.origOffsetY + (ptr.y - panState.startY);
+        applyTransform();
+      }
+    }
+
+    function onPointerUp() {
+      if (dragNode) saveProjects();
+      dragNode = null; panState = null; lastPinchDist = null;
+      workspace.classList.remove('panning');
+    }
+
+    workspace.addEventListener('mousedown', onWorkspaceDown);
+    workspace.addEventListener('touchstart', onWorkspaceDown, { passive: false });
+    document.addEventListener('mousemove', onPointerMove);
+    document.addEventListener('mouseup', onPointerUp);
+    document.addEventListener('touchmove', onPointerMove, { passive: false });
+    document.addEventListener('touchend', onPointerUp);
+    document.addEventListener('touchcancel', onPointerUp);
+
+    workspace.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * delta));
+      const rect = workspace.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      offsetX = mx - (mx - offsetX) * (newScale / scale);
+      offsetY = my - (my - offsetY) * (newScale / scale);
+      scale = newScale;
+      applyTransform();
+    }, { passive: false });
+
+    function centerWorldPos(offsetXNode, offsetYNode) {
+      var rect = workspace.getBoundingClientRect();
+      // fallback if layout not ready yet
+      var cx = rect.width > 0 ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      var cy = rect.height > 0 ? rect.top + rect.height / 2 : window.innerHeight / 2;
+      var world = screenToWorld(cx, cy);
+      return {
+        x: world.x - (offsetXNode || 90),
+        y: world.y - (offsetYNode || 50)
+      };
+    }
+
+    document.getElementById('btn-add').addEventListener('click', function () {
+      try {
+        pushUndo();
+        var pos = centerWorldPos(90, 50);
+        var node = addNode(pos.x, pos.y);
+        selectedId = node.id;
+        renderAll();
+        updateStatus();
+        if (statusEl) statusEl.textContent = 'Добавлен блок «' + node.title + '»';
+      } catch (err) {
+        console.error(err);
+        alert('Не удалось добавить блок: ' + (err.message || err));
+      }
+    });
+
+    document.getElementById('image-file').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type || file.type.indexOf('image/') !== 0) {
+        alert('Выберите файл изображения');
+        e.target.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          pushUndo();
+          var pos = centerWorldPos(120, 80);
+          var node = addNode(pos.x, pos.y, 'Скриншот', '', COLORS[Math.floor(Math.random()*COLORS.length)], ev.target.result, 'image');
+          selectedId = node.id;
+          renderAll();
+          updateStatus();
+          if (statusEl) statusEl.textContent = 'Добавлено изображение';
+        } catch (err) {
+          console.error(err);
+          alert('Не удалось добавить изображение: ' + (err.message || err));
+        }
+      };
+      reader.onerror = function () {
+        alert('Не удалось прочитать файл');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-connect').addEventListener('click', function () {
+      connectMode = !connectMode;
+      connectFrom = null;
+      this.classList.toggle('active', connectMode);
+      // Exit other modes so they don't conflict
+      if (connectMode) {
+        multiSelectMode = false;
+        multiSelected.clear();
+        document.getElementById('btn-multiselect').classList.remove('active');
+        updateMultiSelectBar();
+        statusEl.textContent = 'Режим связи: нажми первый блок, затем второй';
+      } else {
+        updateStatus();
+      }
+      renderAll();
+    });
+
+    document.getElementById('btn-focus').addEventListener('click', function () {
+      focusMode = !focusMode;
+      this.classList.toggle('active', focusMode);
+      renderAll();
+    });
+
+    document.getElementById('btn-multiselect').addEventListener('click', function () {
+      multiSelectMode = !multiSelectMode;
+      this.classList.toggle('active', multiSelectMode);
+      if (!multiSelectMode) { multiSelected.clear(); updateMultiSelectBar(); }
+      renderAll();
+    });
+
+    document.getElementById('btn-suggest-links').addEventListener('click', aiSuggestConnections);
+    document.getElementById('btn-make-plan').addEventListener('click', makeStructureFromSelection);
+
+    document.getElementById('suggest-accept-all').addEventListener('click', function () {
+      pushUndo();
+      suggestedConnections.forEach(function (p) { connections.push({ from: p.from, to: p.to }); });
+      suggestedConnections = [];
+      document.getElementById('suggest-bar').style.display = 'none';
+      renderAll(); updateStatus(); saveProjects();
+    });
+    document.getElementById('suggest-dismiss').addEventListener('click', function () {
+      suggestedConnections = [];
+      document.getElementById('suggest-bar').style.display = 'none';
+      renderConnections();
+    });
+
+    document.getElementById('plan-close').addEventListener('click', function () {
+      document.getElementById('plan-modal').classList.remove('show');
+    });
+    document.getElementById('plan-download').addEventListener('click', function () {
+      downloadBlob(document.getElementById('plan-textarea').value, 'plan-' + Date.now() + '.md', 'text/markdown');
+    });
+    document.getElementById('plan-create-node').addEventListener('click', function () {
+      const rect = workspace.getBoundingClientRect();
+      const world = screenToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      addNode(world.x - 140, world.y - 100, 'План', document.getElementById('plan-textarea').value, COLORS[6], null, 'note');
+      renderAll();
+      document.getElementById('plan-modal').classList.remove('show');
+    });
+    document.getElementById('reformulate-cancel').addEventListener('click', function () {
+      document.getElementById('reformulate-modal').classList.remove('show');
+    });
+
+    // ---------- AI integration ----------
+    // API key is stored in localStorage under 'vp_anthropic_key'.
+    // Note: Direct browser calls to api.anthropic.com usually fail due to CORS.
+    // For production use a small backend proxy, or run the app as Electron/Tauri/native
+    // (no CORS). The key is never sent anywhere except Anthropic.
+
+    function getAIKey() {
+      try {
+        // Prefer sessionStorage (cleared when tab closes) over long-lived localStorage
+        return sessionStorage.getItem('vp_anthropic_key')
+          || localStorage.getItem('vp_anthropic_key')
+          || '';
+      } catch (e) { return ''; }
+    }
+    function setAIKey(key, remember) {
+      try {
+        key = (key || '').trim();
+        // Never persist obviously invalid values
+        if (key && key.length < 20) key = '';
+        if (key) {
+          sessionStorage.setItem('vp_anthropic_key', key);
+          if (remember) localStorage.setItem('vp_anthropic_key', key);
+          else localStorage.removeItem('vp_anthropic_key');
+        } else {
+          sessionStorage.removeItem('vp_anthropic_key');
+          localStorage.removeItem('vp_anthropic_key');
+        }
+      } catch (e) {}
+    }
+
+    async function callClaude(userPrompt, systemPrompt) {
+      const apiKey = getAIKey();
+      const serverBase = (typeof getServerBase === 'function' ? getServerBase() : '') || '';
+      // Prefer own server AI proxy when configured (key stays off the public Anthropic CORS path)
+      const useProxy = !!serverBase;
+      if (!useProxy && !apiKey) {
+        throw new Error('API-ключ Anthropic не задан. Откройте ⋯ → Настройки AI, либо укажите свой сервер с ANTHROPIC_API_KEY.');
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(function () { controller.abort(); }, 60000);
+      let response;
+      try {
+        if (useProxy) {
+          const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+          if (apiKey) headers['x-api-key'] = apiKey;
+          const token = (typeof getServerToken === 'function') ? getServerToken() : null;
+          if (token) headers['Authorization'] = 'Bearer ' + token;
+          response = await fetch(serverBase + '/api/ai/messages', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+              model: AI_MODEL,
+              max_tokens: 1024,
+              system: systemPrompt,
+              messages: [{ role: 'user', content: String(userPrompt).slice(0, 100000) }]
+            }),
+            signal: controller.signal
+          });
+        } else {
+          response = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': apiKey,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model: AI_MODEL,
+              max_tokens: 1024,
+              system: systemPrompt,
+              messages: [{ role: 'user', content: String(userPrompt).slice(0, 100000) }]
+            }),
+            signal: controller.signal
+          });
+        }
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') throw new Error('AI: превышено время ожидания');
+        throw new Error('AI: сеть/CORS. Укажите свой сервер (proxy) или откройте в Electron.');
+      }
+      clearTimeout(timer);
+      if (!response.ok) {
+        let detail = response.status + '';
+        try {
+          const errBody = await response.json();
+          if (errBody.error && errBody.error.message) detail += ': ' + errBody.error.message;
+        } catch (_) {}
+        throw new Error('AI-запрос не удался (' + detail + ')');
+      }
+      const data = await response.json();
+      const block = (data.content || []).find(function (b) { return b.type === 'text'; });
+      if (!block) throw new Error('AI не вернул текст');
+      return block.text;
+    }
+
+    function parseAIJson(text) {
+      let cleaned = String(text).replace(/```json/gi, '').replace(/```/g, '').trim();
+      // Try to extract first [...] or {...} if extra text sneaks in
+      const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+      const objMatch = cleaned.match(/\{[\s\S]*\}/);
+      if (arrMatch && (!objMatch || arrMatch.index < objMatch.index)) cleaned = arrMatch[0];
+      else if (objMatch) cleaned = objMatch[0];
+      return JSON.parse(cleaned);
+    }
+
+    function setNodeLoading(id, loading) {
+      const el = document.getElementById('node-' + id);
+      if (!el) return;
+      el.classList.toggle('ai-loading', loading);
+      el.querySelectorAll('.node-ai-row button').forEach(function (b) { b.disabled = loading; });
+    }
+
+    async function aiBreakdown(node) {
+      setNodeLoading(node.id, true);
+      try {
+        const text = await callClaude(AI_PROMPTS.breakdown(node), AI_SYSTEM_PROMPT);
+        const tasks = parseAIJson(text);
+        if (!Array.isArray(tasks) || !tasks.length) throw new Error('пустой ответ AI');
+        pushUndo();
+        const baseX = node.x - ((tasks.length - 1) * 100), baseY = node.y + 220;
+        tasks.slice(0, 6).forEach(function (t, i) {
+          const nx = baseX + i * 200, ny = baseY + (i % 2 === 0 ? 0 : 50);
+          const newNode = addNode(nx, ny, String(t).slice(0, 90), '', COLORS[Math.floor(Math.random() * COLORS.length)], null, 'task');
+          connections.push({ from: node.id, to: newNode.id });
+        });
+        renderAll(); updateStatus(); saveProjects();
+      } catch (err) {
+        alert('Не удалось разбить на задачи: ' + err.message);
+      } finally {
+        setNodeLoading(node.id, false);
+      }
+    }
+
+    async function aiNextSteps(node) {
+      setNodeLoading(node.id, true);
+      try {
+        const text = await callClaude(AI_PROMPTS.nextSteps(node), AI_SYSTEM_PROMPT);
+        const steps = parseAIJson(text);
+        if (!Array.isArray(steps) || !steps.length) throw new Error('пустой ответ AI');
+        pushUndo();
+        const baseX = node.x + 260, baseY = node.y - ((steps.length - 1) * 60);
+        steps.slice(0, 4).forEach(function (t, i) {
+          const nx = baseX, ny = baseY + i * 130;
+          const newNode = addNode(nx, ny, String(t).slice(0, 90), '', COLORS[Math.floor(Math.random() * COLORS.length)], null, 'task');
+          connections.push({ from: node.id, to: newNode.id });
+        });
+        renderAll(); updateStatus(); saveProjects();
+      } catch (err) {
+        alert('Не удалось предложить шаги: ' + err.message);
+      } finally {
+        setNodeLoading(node.id, false);
+      }
+    }
+
+    async function aiFindSimilar(node) {
+      const others = nodes.filter(function (n) { return n.id !== node.id; });
+      if (!others.length) { alert('Нет других блоков для сравнения'); return; }
+      setNodeLoading(node.id, true);
+      try {
+        const list = others.map(function (n) { return { id: n.id, title: n.title, desc: n.desc }; });
+        const text = await callClaude(AI_PROMPTS.findSimilar(node, list), AI_SYSTEM_PROMPT);
+        const ids = parseAIJson(text);
+        if (!Array.isArray(ids) || !ids.length) { alert('AI не нашёл явно похожих блоков'); return; }
+        highlightSimilar(node.id, ids);
+      } catch (err) {
+        alert('Ошибка поиска похожих блоков: ' + err.message);
+      } finally {
+        setNodeLoading(node.id, false);
+      }
+    }
+
+    function highlightSimilar(sourceId, ids) {
+      document.querySelectorAll('.highlight-similar').forEach(function (el) { el.classList.remove('highlight-similar'); });
+      const src = document.getElementById('node-' + sourceId);
+      if (src) src.classList.add('highlight-similar');
+      ids.forEach(function (id) {
+        const el = document.getElementById('node-' + id);
+        if (el) el.classList.add('highlight-similar');
+      });
+      setTimeout(function () {
+        document.querySelectorAll('.highlight-similar').forEach(function (el) { el.classList.remove('highlight-similar'); });
+      }, 6000);
+    }
+
+    async function aiReformulate(node) {
+      setNodeLoading(node.id, true);
+      try {
+        const text = await callClaude(AI_PROMPTS.reformulate(node), AI_SYSTEM_PROMPT);
+        const variants = parseAIJson(text);
+        if (!variants || !variants.goal || !variants.task) throw new Error('некорректный ответ AI');
+        openReformulateModal(node, variants);
+      } catch (err) {
+        alert('Ошибка переформулировки: ' + err.message);
+      } finally {
+        setNodeLoading(node.id, false);
+      }
+    }
+
+    function openReformulateModal(node, variants) {
+      document.getElementById('reformulate-goal-title').textContent = variants.goal.title || '';
+      document.getElementById('reformulate-goal-desc').textContent = variants.goal.desc || '';
+      document.getElementById('reformulate-task-title').textContent = variants.task.title || '';
+      document.getElementById('reformulate-task-desc').textContent = variants.task.desc || '';
+      const modal = document.getElementById('reformulate-modal');
+      modal.classList.add('show');
+      document.getElementById('apply-goal').onclick = function () {
+        pushUndo();
+        node.title = variants.goal.title || node.title;
+        node.desc = variants.goal.desc || '';
+        node.type = 'idea';
+        renderNode(node); renderAll(); saveProjects();
+        modal.classList.remove('show');
+      };
+      document.getElementById('apply-task').onclick = function () {
+        pushUndo();
+        node.title = variants.task.title || node.title;
+        node.desc = variants.task.desc || '';
+        node.type = 'task';
+        renderNode(node); renderAll(); saveProjects();
+        modal.classList.remove('show');
+      };
+    }
+
+    async function aiSuggestConnections() {
+      if (nodes.length < 2) { alert('Нужно минимум 2 блока'); return; }
+      const btn = document.getElementById('btn-suggest-links');
+      const orig = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = '<span class="ic">…</span>';
+      try {
+        const list = nodes.map(function (n) { return { id: n.id, title: n.title, desc: n.desc, type: n.type }; });
+        const existing = connections.map(function (c) { return [c.from, c.to]; });
+        const text = await callClaude(AI_PROMPTS.suggestConnections(list, existing), AI_SYSTEM_PROMPT);
+        let pairs = parseAIJson(text);
+        if (!Array.isArray(pairs)) throw new Error('некорректный формат ответа');
+        const idSet = new Set(nodes.map(function (n) { return n.id; }));
+        pairs = pairs.filter(function (p) {
+          return p && idSet.has(p.from) && idSet.has(p.to) && p.from !== p.to &&
+            !connections.some(function (c) { return (c.from === p.from && c.to === p.to) || (c.from === p.to && c.to === p.from); });
+        }).slice(0, 8);
+        if (!pairs.length) { alert('AI не нашёл новых связей'); return; }
+        suggestedConnections = pairs;
+        renderConnections();
+        document.getElementById('suggest-count').textContent = pairs.length;
+        document.getElementById('suggest-bar').style.display = 'flex';
+      } catch (err) {
+        alert('Ошибка подбора связей: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.innerHTML = orig;
+      }
+    }
+
+    async function makeStructureFromSelection() {
+      const selectedNodes = nodes.filter(function (n) { return multiSelected.has(n.id); });
+      if (!selectedNodes.length) return;
+      const btn = document.getElementById('btn-make-plan');
+      const orig = btn.textContent;
+      const errEl = document.getElementById('plan-error');
+      errEl.style.display = 'none';
+      btn.disabled = true; btn.textContent = '…';
+      try {
+        const list = selectedNodes.map(function (n) { return { title: n.title, desc: n.desc, type: n.type, status: n.status }; });
+        const md = await callClaude(AI_PROMPTS.makePlan(list), AI_SYSTEM_PROMPT);
+        document.getElementById('plan-textarea').value = md.replace(/```markdown/gi, '').replace(/```/g, '').trim();
+        document.getElementById('plan-modal').classList.add('show');
+      } catch (err) {
+        errEl.textContent = 'Не удалось собрать план: ' + err.message;
+        errEl.style.display = 'block';
+        alert('Не удалось собрать план: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    }
+
+    document.getElementById('search-input').addEventListener('input', function (e) {
+      searchQuery = (e.target.value || '').trim().toLowerCase();
+      renderAll();
+    });
+
+    document.getElementById('btn-zoom-in').addEventListener('click', function () {
+      const rect = workspace.getBoundingClientRect();
+      const mx = rect.width / 2, my = rect.height / 2;
+      const newScale = Math.min(MAX_SCALE, scale * 1.25);
+      offsetX = mx - (mx - offsetX) * (newScale / scale);
+      offsetY = my - (my - offsetY) * (newScale / scale);
+      scale = newScale; applyTransform();
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', function () {
+      const rect = workspace.getBoundingClientRect();
+      const mx = rect.width / 2, my = rect.height / 2;
+      const newScale = Math.max(MIN_SCALE, scale * 0.8);
+      offsetX = mx - (mx - offsetX) * (newScale / scale);
+      offsetY = my - (my - offsetY) * (newScale / scale);
+      scale = newScale; applyTransform();
+    });
+    document.getElementById('btn-zoom-reset').addEventListener('click', function () {
+      scale = 1; offsetX = 40; offsetY = 40; applyTransform();
+    });
+    document.getElementById('btn-zoom-fit').addEventListener('click', function () {
+      if (!nodes.length) { scale = 1; offsetX = 40; offsetY = 40; applyTransform(); return; }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      nodes.forEach(function (n) {
+        const el = document.getElementById('node-' + n.id);
+        const w = el ? el.offsetWidth : 200;
+        const h = el ? el.offsetHeight : 120;
+        minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+        maxX = Math.max(maxX, n.x + w); maxY = Math.max(maxY, n.y + h);
+      });
+      const pad = 80;
+      minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+      const rect = workspace.getBoundingClientRect();
+      const worldW = Math.max(1, maxX - minX), worldH = Math.max(1, maxY - minY);
+      const newScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.min(rect.width / worldW, rect.height / worldH) * 0.92));
+      scale = newScale;
+      offsetX = (rect.width - worldW * scale) / 2 - minX * scale;
+      offsetY = (rect.height - worldH * scale) / 2 - minY * scale;
+      applyTransform();
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+    document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
+    document.getElementById('import-file').addEventListener('change', importJSON);
+    function doClearProject() {
+      try { pushUndo(); } catch (err) {}
+      nodes = [];
+      connections = [];
+      nextId = 1;
+      selectedId = null;
+      connectFrom = null;
+      connectMode = false;
+      focusMode = false;
+      multiSelectMode = false;
+      try { multiSelected.clear(); } catch (err) {}
+      suggestedConnections = [];
+      var btnConnect = document.getElementById('btn-connect');
+      var btnFocus = document.getElementById('btn-focus');
+      var btnMulti = document.getElementById('btn-multiselect');
+      if (btnConnect) btnConnect.classList.remove('active');
+      if (btnFocus) btnFocus.classList.remove('active');
+      if (btnMulti) btnMulti.classList.remove('active');
+      var suggestBar = document.getElementById('suggest-bar');
+      if (suggestBar) suggestBar.style.display = 'none';
+      try { updateMultiSelectBar(); } catch (err) {}
+      // Force-remove every node card from the DOM
+      var allNodes = document.querySelectorAll('.node');
+      for (var i = 0; i < allNodes.length; i++) {
+        allNodes[i].parentNode && allNodes[i].parentNode.removeChild(allNodes[i]);
+      }
+      // Clear SVG connections
+      var svgLayer = document.getElementById('svg-layer');
+      if (svgLayer) svgLayer.innerHTML = '';
+      try { renderAll(); } catch (err) {}
+      try { updateStatus(); } catch (err) {}
+      try { updateMinimap(); } catch (err) {}
+      try { saveProjects(); } catch (err) {}
+    }
+
+    document.getElementById('btn-clear').addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var domCount = document.querySelectorAll('.node').length;
+      if (!nodes.length && !connections.length && domCount === 0) {
+        alert('Проект уже пуст');
+        return;
+      }
+      document.getElementById('clear-modal').classList.add('show');
+    });
+    document.getElementById('clear-cancel').addEventListener('click', function () {
+      document.getElementById('clear-modal').classList.remove('show');
+    });
+    document.getElementById('clear-confirm').addEventListener('click', function () {
+      document.getElementById('clear-modal').classList.remove('show');
+      doClearProject();
+    });
+    // Click on overlay backdrop closes modal without clearing
+    document.getElementById('clear-modal').addEventListener('click', function (e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+    document.getElementById('close-help').addEventListener('click', function () {
+      document.getElementById('help').style.display = 'none';
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+    // AI settings modal
+    document.getElementById('btn-ai-settings').addEventListener('click', function () {
+      document.getElementById('ai-key-input').value = getAIKey();
+      document.getElementById('ai-model-label').textContent = AI_MODEL;
+      try {
+        var rem = document.getElementById('ai-key-remember');
+        if (rem) rem.checked = !!localStorage.getItem('vp_anthropic_key');
+      } catch (e) {}
+      document.getElementById('ai-settings-modal').classList.remove('show');
+      document.getElementById('ai-settings-modal').classList.add('show');
+    });
+    document.getElementById('ai-settings-close').addEventListener('click', function () {
+      document.getElementById('ai-settings-modal').classList.remove('show');
+    });
+    document.getElementById('ai-key-save').addEventListener('click', function () {
+      const k = (document.getElementById('ai-key-input').value || '').trim();
+      const remember = !!(document.getElementById('ai-key-remember') && document.getElementById('ai-key-remember').checked);
+      setAIKey(k, remember);
+      document.getElementById('ai-settings-modal').classList.remove('show');
+      alert(k ? (remember ? 'Ключ сохранён на устройстве' : 'Ключ сохранён до закрытия вкладки') : 'Ключ очищен');
+    });
+    document.getElementById('ai-key-clear').addEventListener('click', function () {
+      document.getElementById('ai-key-input').value = '';
+      var rem = document.getElementById('ai-key-remember');
+      if (rem) rem.checked = false;
+      setAIKey('');
+    });
+
+    function closeAllModals() {
+      document.querySelectorAll('[data-modal].show').forEach(function (m) { m.classList.remove('show'); });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const hadModal = document.querySelector('[data-modal].show');
+        closeAllModals();
+        if (hadModal) return;
+        if (connectMode) { connectMode = false; connectFrom = null; document.getElementById('btn-connect').classList.remove('active'); renderAll(); }
+        if (multiSelectMode) { multiSelectMode = false; multiSelected.clear(); document.getElementById('btn-multiselect').classList.remove('active'); updateMultiSelectBar(); renderAll(); }
+        if (focusMode) { focusMode = false; document.getElementById('btn-focus').classList.remove('active'); renderAll(); }
+        return;
+      }
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      const typing = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+      if (typing) return;
+      if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null) {
+        e.preventDefault();
+        deleteNode(selectedId);
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    projectSelect.addEventListener('change', function () {
+      switchProject(this.value);
+    });
+    document.getElementById('btn-projects').addEventListener('click', openProjectsModal);
+    document.getElementById('btn-close-projects').addEventListener('click', function () {
+      document.getElementById('projects-modal').classList.remove('show');
+    });
+    document.getElementById('btn-new-project').addEventListener('click', function () {
+      const name = (document.getElementById('new-project-name').value || '').trim() || 'Новый проект';
+      const p = makeEmptyProject(name);
+      projects[p.id] = p;
+      switchProject(p.id);
+      document.getElementById('new-project-name').value = '';
+      openProjectsModal();
+      saveProjects();
+    });
+
+    function openProjectsModal() {
+      const list = document.getElementById('project-list');
+      list.innerHTML = '';
+      Object.keys(projects).forEach(function (id) {
+        const p = projects[id];
+        const li = document.createElement('li');
+        if (id === currentProjectId) li.classList.add('active');
+        li.innerHTML = '<div><span>' + escapeHtml(p.name) + '</span><br><small>' +
+          (p.nodes ? p.nodes.length : 0) + ' блоков · ' + new Date(p.updated || p.created).toLocaleDateString('ru') +
+          '</small></div>';
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '✕';
+        delBtn.style.cssText = 'border:none;background:transparent;color:var(--text-muted);font-size:14px;padding:4px 8px;';
+        delBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (Object.keys(projects).length <= 1) { alert('Нельзя удалить последний проект'); return; }
+          if (confirm('Удалить проект «' + p.name + '»?')) {
+            delete projects[id];
+            if (currentProjectId === id) {
+              currentProjectId = Object.keys(projects)[0];
+              loadCurrentProject();
+            }
+            saveProjects();
+            refreshProjectSelect();
+            openProjectsModal();
+          }
+        });
+        li.appendChild(delBtn);
+        li.addEventListener('click', function () {
+          switchProject(id);
+          document.getElementById('projects-modal').classList.remove('show');
+        });
+        list.appendChild(li);
+      });
+      document.getElementById('projects-modal').classList.add('show');
+    }
+
+    function openColorModal(id) {
+      const palette = document.getElementById('color-palette');
+      palette.innerHTML = '';
+      COLORS.forEach(function (c) {
+        const sw = document.createElement('div');
+        sw.className = 'color-swatch';
+        sw.style.background = c;
+        const node = nodes.find(function (n) { return n.id === id; });
+        if (node && node.color === c) sw.classList.add('selected');
+        sw.addEventListener('click', function () {
+          if (node) { node.color = c; renderAll(); saveProjects(); }
+          document.getElementById('color-modal').classList.remove('show');
+        });
+        palette.appendChild(sw);
+      });
+      document.getElementById('color-modal').classList.add('show');
+    }
+    document.getElementById('color-cancel').addEventListener('click', function () {
+      document.getElementById('color-modal').classList.remove('show');
+    });
+
+    function exportJSON() {
+      saveProjects();
+      const p = projects[currentProjectId];
+      const data = {
+        version: SCHEMA_VERSION,
+        name: p.name,
+        created: p.created,
+        updated: new Date().toISOString(),
+        view: { offsetX: offsetX, offsetY: offsetY, scale: scale },
+        nodes: nodes.map(function (n) {
+          return {
+            id: n.id, x: Math.round(n.x), y: Math.round(n.y),
+            title: n.title, desc: n.desc, color: n.color,
+            type: n.type, status: n.status,
+            imageData: n.imageData || null
+          };
+        }),
+        connections: connections
+      };
+      downloadBlob(JSON.stringify(data, null, 2), 'project-' + Date.now() + '.json', 'application/json');
+    }
+
+    function exportMarkdown() {
+      saveProjects();
+      const p = projects[currentProjectId];
+      let md = '# ' + (p.name || 'Проект') + '\n\n';
+      md += '> Экспорт из Визуального создателя проектов · ' + new Date().toLocaleString('ru') + '\n\n';
+
+      const byType = {};
+      nodes.forEach(function (n) {
+        const t = n.type || 'note';
+        if (!byType[t]) byType[t] = [];
+        byType[t].push(n);
+      });
+
+      TYPES.forEach(function (t) {
+        const list = byType[t.id];
+        if (!list || !list.length) return;
+        md += '## ' + t.label + '\n\n';
+        list.forEach(function (n) {
+          const st = getStatusInfo(n.status).label;
+          md += '### ' + (n.title || 'Без названия') + '  `[' + st + ']`\n\n';
+          if (n.desc) md += n.desc + '\n\n';
+          if (n.imageData) md += '![изображение]\n\n';
+        });
+      });
+
+      if (connections.length) {
+        md += '## Связи\n\n';
+        connections.forEach(function (c) {
+          const from = nodes.find(function (n) { return n.id === c.from; });
+          const to = nodes.find(function (n) { return n.id === c.to; });
+          if (from && to) md += '- ' + (from.title || '?') + ' → ' + (to.title || '?') + '\n';
+        });
+        md += '\n';
+      }
+
+      downloadBlob(md, 'project-' + Date.now() + '.md', 'text/markdown');
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type: type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data.nodes) throw new Error('Неверный формат');
+          const name = data.name || ('Импорт ' + new Date().toLocaleDateString('ru'));
+          const p = makeEmptyProject(name);
+          if (!Array.isArray(data.nodes)) throw new Error('Неверный формат');
+          p.nodes = data.nodes.slice(0, 500).map(function (n, i) {
+            return sanitizeNode(n, i + 1);
+          });
+          var validIds = {};
+          p.nodes.forEach(function (n) { validIds[n.id] = 1; });
+          p.connections = sanitizeConnections(data.connections, validIds);
+          p.nextId = safeMaxId(p.nodes) + 1;
+          if (data.view && typeof data.view === 'object') {
+            p.view = {
+              offsetX: Number(data.view.offsetX) || 0,
+              offsetY: Number(data.view.offsetY) || 0,
+              scale: Math.min(MAX_SCALE, Math.max(MIN_SCALE, Number(data.view.scale) || 1))
+            };
+          }
+          projects[p.id] = p;
+          switchProject(p.id);
+          saveProjects();
+          alert('Проект «' + name + '» импортирован');
+        } catch (err) {
+          alert('Ошибка импорта: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function updateStatus() {
+      const done = nodes.filter(function (n) { return n.status === 'done'; }).length;
+      const progress = nodes.filter(function (n) { return n.status === 'progress'; }).length;
+      const pct = nodes.length ? Math.round((done / nodes.length) * 100) : 0;
+      statusEl.textContent = 'Узлов: ' + nodes.length +
+        ' · Связей: ' + connections.length +
+        ' · Готово: ' + done + (progress ? ' · В работе: ' + progress : '') +
+        ' · ' + pct + '% · масштаб ' + Math.round(scale * 100) + '%';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // --- Security helpers: sanitize untrusted project data (import / localStorage) ---
+    var ALLOWED_TYPES = { idea:1, task:1, question:1, solution:1, bug:1, note:1, image:1 };
+    var ALLOWED_STATUSES = { todo:1, progress:1, done:1 };
+
+    function sanitizeColor(c) {
+      c = String(c || '').trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(c)) return c.toLowerCase();
+      if (/^#[0-9a-fA-F]{3}$/.test(c)) return c.toLowerCase();
+      return COLORS[0];
+    }
+
+    function sanitizeImageData(src) {
+      if (!src || typeof src !== 'string') return null;
+      // Only raster data-URLs. SVG intentionally blocked (can embed scripts).
+      if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(src)) {
+        if (src.length > 3500000) return null;
+        return src;
+      }
+      return null;
+    }
+
+    function sanitizeNode(n, fallbackId) {
+      n = n || {};
+      var id = parseInt(n.id, 10);
+      if (!isFinite(id)) id = fallbackId || 1;
+      var type = String(n.type || 'note');
+      if (!ALLOWED_TYPES[type]) type = 'note';
+      var status = String(n.status || 'todo');
+      if (!ALLOWED_STATUSES[status]) status = 'todo';
+      var x = Number(n.x); if (!isFinite(x)) x = 100;
+      var y = Number(n.y); if (!isFinite(y)) y = 100;
+      // clamp board coords to a sane range
+      x = Math.max(-5000, Math.min(20000, x));
+      y = Math.max(-5000, Math.min(15000, y));
+      return {
+        id: id,
+        x: x,
+        y: y,
+        title: String(n.title || 'Блок').slice(0, 200),
+        desc: String(n.desc || '').slice(0, 5000),
+        color: sanitizeColor(n.color),
+        type: type,
+        status: status,
+        imageData: sanitizeImageData(n.imageData)
+      };
+    }
+
+    function sanitizeConnections(list, validIds) {
+      if (!Array.isArray(list)) return [];
+      var out = [];
+      var seen = {};
+      list.forEach(function (c) {
+        if (!c) return;
+        var from = parseInt(c.from, 10);
+        var to = parseInt(c.to, 10);
+        if (!isFinite(from) || !isFinite(to) || from === to) return;
+        if (validIds && (!validIds[from] || !validIds[to])) return;
+        var key = from + '>' + to;
+        if (seen[key]) return;
+        seen[key] = 1;
+        out.push({ from: from, to: to });
+      });
+      return out.slice(0, 500);
+    }
+
+    function safeMaxId(nodeList) {
+      var max = 0;
+      (nodeList || []).forEach(function (n) {
+        var id = parseInt(n && n.id, 10);
+        if (isFinite(id) && id > max) max = id;
+      });
+      return max;
+    }
+
+    setInterval(function () { saveProjects(); }, 15000);
+
+    try { theme = localStorage.getItem('vp_theme') || 'dark'; } catch (e) {}
+    window.__vpBoot = 'before-theme';
+    applyTheme();
+    window.__vpBoot = 'after-theme';
+
+    window.__vpBoot = 'auth-bound';
+    // Logout — without relying on window.confirm (often blocked / ignored on mobile)
+    function performLogout() {
+      try { saveProjects(); } catch (e) {}
+      try { localStorage.removeItem('vp_session_v1'); } catch (e) {}
+      try { sessionStorage.removeItem('vp_anthropic_key'); } catch (e) {}
+      currentUser = null;
+      window.__vpSession = null;
+      location.reload();
+    }
+    window.__vpLogout = performLogout;
+
+    var logoutBtn = document.getElementById('btn-logout');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var isGuest = currentUser && currentUser.isGuest;
+        var msg = isGuest
+          ? 'Выйти из гостевого режима?\nДанные гостя останутся на этом устройстве.'
+          : 'Выйти из аккаунта?\nДанные проектов останутся на этом устройстве.';
+        // Try confirm; if unavailable / always-false environments, still offer cancel via second path
+        var ok = true;
+        try { ok = window.confirm(msg); } catch (err) { ok = true; }
+        if (ok) performLogout();
+      });
+    }
+
+    // Full help modal from topbar
+    var helpBtn = document.getElementById('btn-help');
+    if (helpBtn) {
+      helpBtn.addEventListener('click', function () {
+        if (window.__vpOpenHelp) window.__vpOpenHelp();
+      });
+    }
+
+    // "Ещё" menu — portal to body so it is never clipped by topbar filters
+    (function setupMoreMenu() {
+      var wrap = document.getElementById('tb-more');
+      var btn = document.getElementById('btn-more');
+      var menu = document.getElementById('tb-more-menu');
+      var backdrop = document.getElementById('tb-more-backdrop');
+      if (!wrap || !btn || !menu) return;
+
+      // Keep menu under body so position:fixed is relative to viewport
+      if (menu.parentElement !== document.body) {
+        document.body.appendChild(menu);
+      }
+      if (backdrop && backdrop.parentElement !== document.body) {
+        document.body.appendChild(backdrop);
+      }
+
+      function isMobile() {
+        return window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+      }
+
+      function positionMenu() {
+        if (isMobile()) {
+          menu.style.top = '';
+          menu.style.left = '';
+          menu.style.right = '';
+          menu.style.bottom = '';
+          return;
+        }
+        var r = btn.getBoundingClientRect();
+        var mw = Math.max(220, menu.offsetWidth || 220);
+        var left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+        left = Math.max(8, left);
+        var top = r.bottom + 6;
+        // flip up if not enough space below
+        // measure while visible (body class already applied in openMore)
+        var mh = menu.offsetHeight || 240;
+        if (top + mh > window.innerHeight - 8 && r.top > mh + 8) {
+          top = r.top - mh - 6;
+        }
+        menu.style.top = top + 'px';
+        menu.style.left = left + 'px';
+        menu.style.right = 'auto';
+        menu.style.bottom = 'auto';
+      }
+
+      function closeMore() {
+        wrap.classList.remove('open');
+        document.body.classList.remove('tb-more-open');
+        btn.setAttribute('aria-expanded', 'false');
+        // clear inline display so CSS can hide the menu again
+        menu.style.display = '';
+        menu.style.visibility = '';
+      }
+
+      function openMore() {
+        wrap.classList.add('open');
+        document.body.classList.add('tb-more-open');
+        btn.setAttribute('aria-expanded', 'true');
+        positionMenu();
+      }
+
+      function toggleMore(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (document.body.classList.contains('tb-more-open')) closeMore();
+        else openMore();
+      }
+
+      btn.addEventListener('click', toggleMore);
+      if (backdrop) backdrop.addEventListener('click', function (e) {
+        e.preventDefault();
+        closeMore();
+      });
+
+      // Close after action, but give file-picker a moment
+      menu.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.closest('label.tb-file-btn') || (t.id === 'import-file')) {
+          setTimeout(closeMore, 300);
+          return;
+        }
+        if (t.closest('button')) {
+          setTimeout(closeMore, 80);
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!document.body.classList.contains('tb-more-open')) return;
+        var t = e.target;
+        if (btn.contains(t) || menu.contains(t) || (backdrop && backdrop === t)) return;
+        closeMore();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMore();
+      });
+      window.addEventListener('resize', function () {
+        if (document.body.classList.contains('tb-more-open')) positionMenu();
+      });
+    })();
+    ['auth-email', 'auth-pass', 'auth-pass2', 'auth-name'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && window.__vpAuthSubmit) window.__vpAuthSubmit();
+      });
+    });
+
+
+    // ===================================================================
+    // PWA / offline SW / optional server sync / sharing
+    // Server is never required — only used when user configured URL + token
+    // ===================================================================
+    function getServerBase() {
+      try { return (localStorage.getItem('vp_server_url') || '').trim().replace(/\/+$/, ''); } catch (e) { return ''; }
+    }
+    function getServerToken() {
+      return (currentUser && currentUser.token) ? currentUser.token : null;
+    }
+
+    async function serverFetch(path, options) {
+      var base = getServerBase();
+      if (!base) throw new Error('Сервер не указан. Укажите URL в блоке «Опциональный сервер» на экране входа.');
+      options = options || {};
+      var headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      var token = getServerToken();
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      try {
+        var res = await fetch(base + path, {
+          method: options.method || 'GET',
+          headers: headers,
+          body: options.body || undefined,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        var data = null;
+        try { data = await res.json(); } catch (e) { data = null; }
+        if (!res.ok) {
+          var msg = (data && (data.error || data.message)) || ('HTTP ' + res.status);
+          throw new Error(msg);
+        }
+        return data;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') throw new Error('Сервер не ответил вовремя');
+        throw err;
+      }
+    }
+
+    function buildProjectPayload() {
+      saveProjects();
+      var p = projects[currentProjectId] || {};
+      return {
+        id: currentProjectId,
+        name: p.name || 'Проект',
+        nodes: nodes,
+        connections: connections,
+        nextId: nextId,
+        view: { offsetX: offsetX, offsetY: offsetY, scale: scale },
+        updated: new Date().toISOString(),
+        schemaVersion: SCHEMA_VERSION
+      };
+    }
+
+    // Share board: download JSON + clipboard; optional server share link
+    async function shareCurrentBoard() {
+      if (!currentUser) { alert('Сначала войдите или продолжите как гость'); return; }
+      var payload = buildProjectPayload();
+      var text = JSON.stringify(payload, null, 2);
+      var shared = false;
+      // 1) Native share if available (mobile)
+      if (navigator.share) {
+        try {
+          var blob = new Blob([text], { type: 'application/json' });
+          var file = new File([blob], (payload.name || 'project') + '.json', { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: payload.name, text: 'Доска проекта' });
+            shared = true;
+          } else {
+            await navigator.share({ title: payload.name, text: text.slice(0, 5000) });
+            shared = true;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      // 2) Clipboard
+      if (!shared && navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          shared = true;
+          alert('JSON проекта скопирован в буфер обмена.\nПолучатель: ⋯ → Импорт JSON.');
+        } catch (e) {}
+      }
+      // 3) Download fallback
+      if (!shared) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = (payload.name || 'project').replace(/[^\w\-а-яА-ЯёЁ]+/gi, '_') + '.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        alert('Файл проекта скачан. Передайте его коллеге — импорт через ⋯ → Импорт JSON.');
+      }
+      // 4) Optional server share (if configured)
+      if (getServerBase() && getServerToken()) {
+        try {
+          var res = await serverFetch('/api/share', { method: 'POST', body: JSON.stringify({ project: payload }) });
+          if (res && (res.url || res.id)) {
+            var link = res.url || (getServerBase() + '/api/share/' + res.id);
+            try { await navigator.clipboard.writeText(link); } catch (e) {}
+            alert('Ссылка на сервере:\n' + link);
+          }
+        } catch (e) {
+          console.warn('Server share skipped:', e.message);
+        }
+      }
+    }
+
+    async function syncPushToServer() {
+      if (!currentUser || currentUser.isGuest) {
+        alert('Для синхронизации войдите в аккаунт (не гость) и укажите свой сервер.');
+        return;
+      }
+      if (!getServerBase()) {
+        alert('Сервер не указан.\nВыйдите → «Опциональный сервер» → введите URL своего API.\nБез сервера приложение работает локально как раньше.');
+        return;
+      }
+      try {
+        var payload = buildProjectPayload();
+        await serverFetch('/api/projects/' + encodeURIComponent(currentProjectId), {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        alert('Проект отправлен на ваш сервер.');
+      } catch (err) {
+        alert('Не удалось синхронизировать: ' + (err.message || err));
+      }
+    }
+
+    async function syncPullFromServer() {
+      if (!currentUser || currentUser.isGuest) {
+        alert('Для загрузки с сервера войдите в аккаунт и укажите URL сервера.');
+        return;
+      }
+      if (!getServerBase()) {
+        alert('Сервер не указан. Локальный режим не требует сервера.');
+        return;
+      }
+      try {
+        var list = await serverFetch('/api/projects');
+        var items = Array.isArray(list) ? list : (list && list.projects) || [];
+        if (!items.length) { alert('На сервере нет проектов.'); return; }
+        var names = items.map(function (p, i) {
+          return (i + 1) + '. ' + (p.name || p.id);
+        }).join('\n');
+        var pick = prompt('Проекты на сервере:\n' + names + '\n\nВведите номер:', '1');
+        var idx = parseInt(pick, 10) - 1;
+        if (!isFinite(idx) || idx < 0 || idx >= items.length) return;
+        var id = items[idx].id;
+        var data = await serverFetch('/api/projects/' + encodeURIComponent(id));
+        var proj = data.project || data;
+        if (!proj || !Array.isArray(proj.nodes)) throw new Error('Некорректный ответ сервера');
+        var p = makeEmptyProject(proj.name || 'С сервера');
+        p.id = String(proj.id || id);
+        p.nodes = (proj.nodes || []).slice(0, 500).map(function (n, i) { return sanitizeNode(n, i + 1); });
+        var validIds = {};
+        p.nodes.forEach(function (n) { validIds[n.id] = 1; });
+        p.connections = sanitizeConnections(proj.connections, validIds);
+        p.nextId = safeMaxId(p.nodes) + 1;
+        if (proj.view) p.view = proj.view;
+        projects[p.id] = p;
+        currentProjectId = p.id;
+        saveProjects();
+        loadCurrentProject();
+        refreshProjectSelect();
+        alert('Проект «' + p.name + '» загружен с сервера.');
+      } catch (err) {
+        alert('Не удалось загрузить: ' + (err.message || err));
+      }
+    }
+
+
+    // ===================================================================
+    // Cloud storage via WebDAV (Nextcloud, Yandex Disk, ownCloud, NAS…)
+    // Optional — app works fully without it
+    // ===================================================================
+    var CLOUD_KEY = 'vp_cloud_webdav_v1';
+
+    function getCloudConfig() {
+      try {
+        var raw = localStorage.getItem(CLOUD_KEY);
+        if (!raw) return null;
+        var c = JSON.parse(raw);
+        if (!c || !c.url) return null;
+        return {
+          url: String(c.url).trim().replace(/\/?$/, '/'),
+          user: String(c.user || ''),
+          pass: String(c.pass || '')
+        };
+      } catch (e) { return null; }
+    }
+    function setCloudConfig(cfg) {
+      try {
+        if (!cfg) localStorage.removeItem(CLOUD_KEY);
+        else localStorage.setItem(CLOUD_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+    function cloudAuthHeader(cfg) {
+      return 'Basic ' + btoa(unescape(encodeURIComponent(cfg.user + ':' + cfg.pass)));
+    }
+    function requireCloudConfig() {
+      var cfg = getCloudConfig();
+      if (!cfg || !cfg.url) {
+        alert('Облако не настроено.\\n⋯ → Настройки облака → укажите WebDAV URL и логин.');
+        return null;
+      }
+      return cfg;
+    }
+
+    async function cloudFetch(cfg, pathOrUrl, options) {
+      options = options || {};
+      var url = pathOrUrl;
+      if (!/^https?:\/\//i.test(url)) {
+        url = cfg.url + String(pathOrUrl || '').replace(/^\//, '');
+      }
+      var headers = Object.assign({}, options.headers || {});
+      headers['Authorization'] = cloudAuthHeader(cfg);
+      if (options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json; charset=utf-8';
+      }
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 30000);
+      try {
+        var res = await fetch(url, {
+          method: options.method || 'GET',
+          headers: headers,
+          body: options.body,
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') throw new Error('Облако: таймаут');
+        throw new Error('Облако: сеть/CORS. Нужен HTTPS и разрешённый доступ с сайта, либо desktop-оболочка.');
+      }
+    }
+
+    function parseWebDavNames(xmlText) {
+      var names = [];
+      try {
+        var doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+        var hrefs = doc.getElementsByTagNameNS('DAV:', 'href');
+        if (!hrefs.length) hrefs = doc.getElementsByTagName('href');
+        for (var i = 0; i < hrefs.length; i++) {
+          var href = (hrefs[i].textContent || '').trim();
+          if (!href) continue;
+          // decode last path segment
+          try { href = decodeURIComponent(href); } catch (e) {}
+          var seg = href.replace(/\/+$/, '').split('/').pop();
+          if (!seg || seg === '.') continue;
+          if (/\.json$/i.test(seg)) names.push(seg);
+        }
+      } catch (e) {}
+      // unique
+      var seen = {};
+      return names.filter(function (n) {
+        if (seen[n]) return false;
+        seen[n] = 1;
+        return true;
+      });
+    }
+
+    async function cloudTestConnection() {
+      var cfg = {
+        url: (document.getElementById('cloud-url').value || '').trim().replace(/\/?$/, '/'),
+        user: (document.getElementById('cloud-user').value || '').trim(),
+        pass: document.getElementById('cloud-pass').value || ''
+      };
+      if (!cfg.url) { alert('Укажите WebDAV URL'); return; }
+      try {
+        var res = await cloudFetch(cfg, cfg.url, {
+          method: 'PROPFIND',
+          headers: { 'Depth': '0', 'Content-Type': 'application/xml' },
+          body: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/></d:prop></d:propfind>'
+        });
+        if (res.status === 401 || res.status === 403) throw new Error('Нет доступа (логин/пароль)');
+        if (!res.ok && res.status !== 207) throw new Error('HTTP ' + res.status);
+        alert('Подключение успешно.');
+      } catch (err) {
+        alert('Не удалось: ' + (err.message || err));
+      }
+    }
+
+    async function cloudSaveProject() {
+      var cfg = requireCloudConfig();
+      if (!cfg) return;
+      try {
+        var payload = buildProjectPayload();
+        var safeName = String(payload.name || 'project')
+          .replace(/[^\w\-а-яА-ЯёЁ0-9]+/gi, '_')
+          .replace(/^_+|_+$/g, '')
+          .slice(0, 60) || 'project';
+        var filename = safeName + '_' + (payload.id || 'board') + '.json';
+        var body = JSON.stringify(payload, null, 2);
+        var res = await cloudFetch(cfg, filename, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: body
+        });
+        if (!res.ok && res.status !== 201 && res.status !== 204) {
+          throw new Error('HTTP ' + res.status);
+        }
+        alert('Сохранено в облако:\\n' + filename);
+      } catch (err) {
+        alert('Не удалось сохранить: ' + (err.message || err));
+      }
+    }
+
+    async function cloudListAndPick() {
+      var cfg = requireCloudConfig();
+      if (!cfg) return;
+      try {
+        var res = await cloudFetch(cfg, cfg.url, {
+          method: 'PROPFIND',
+          headers: { 'Depth': '1', 'Content-Type': 'application/xml' },
+          body: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:getcontenttype/></d:prop></d:propfind>'
+        });
+        if (res.status === 401 || res.status === 403) throw new Error('Нет доступа (логин/пароль)');
+        if (!res.ok && res.status !== 207) throw new Error('HTTP ' + res.status);
+        var xml = await res.text();
+        var files = parseWebDavNames(xml);
+        var listEl = document.getElementById('cloud-file-list');
+        listEl.innerHTML = '';
+        if (!files.length) {
+          listEl.innerHTML = '<div style="padding:14px;color:var(--text-muted);font-size:13px">В папке нет .json файлов</div>';
+        } else {
+          files.forEach(function (name) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = name;
+            btn.style.cssText = 'display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;cursor:pointer';
+            btn.addEventListener('click', function () {
+              document.getElementById('cloud-pick-modal').classList.remove('show');
+              cloudLoadFile(name);
+            });
+            listEl.appendChild(btn);
+          });
+        }
+        document.getElementById('cloud-pick-modal').classList.add('show');
+      } catch (err) {
+        alert('Не удалось получить список: ' + (err.message || err));
+      }
+    }
+
+    async function cloudLoadFile(filename) {
+      var cfg = requireCloudConfig();
+      if (!cfg) return;
+      try {
+        var res = await cloudFetch(cfg, filename, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        var proj = data.project || data;
+        if (!proj || !Array.isArray(proj.nodes)) throw new Error('Некорректный JSON проекта');
+        var p = makeEmptyProject(proj.name || filename.replace(/\.json$/i, ''));
+        if (proj.id) p.id = String(proj.id);
+        p.nodes = (proj.nodes || []).slice(0, 500).map(function (n, i) { return sanitizeNode(n, i + 1); });
+        var validIds = {};
+        p.nodes.forEach(function (n) { validIds[n.id] = 1; });
+        p.connections = sanitizeConnections(proj.connections, validIds);
+        p.nextId = safeMaxId(p.nodes) + 1;
+        if (proj.view) p.view = proj.view;
+        projects[p.id] = p;
+        currentProjectId = p.id;
+        saveProjects();
+        loadCurrentProject();
+        refreshProjectSelect();
+        alert('Загружено из облака: «' + p.name + '»');
+      } catch (err) {
+        alert('Не удалось загрузить: ' + (err.message || err));
+      }
+    }
+
+    function openCloudSettings() {
+      var cfg = getCloudConfig() || { url: '', user: '', pass: '' };
+      document.getElementById('cloud-url').value = cfg.url || '';
+      document.getElementById('cloud-user').value = cfg.user || '';
+      document.getElementById('cloud-pass').value = cfg.pass || '';
+      document.getElementById('cloud-settings-modal').classList.add('show');
+    }
+
+    document.getElementById('btn-cloud-settings').addEventListener('click', openCloudSettings);
+    document.getElementById('btn-cloud-save').addEventListener('click', function () { cloudSaveProject(); });
+    document.getElementById('btn-cloud-load').addEventListener('click', function () { cloudListAndPick(); });
+    document.getElementById('cloud-settings-close').addEventListener('click', function () {
+      document.getElementById('cloud-settings-modal').classList.remove('show');
+    });
+    document.getElementById('cloud-pick-close').addEventListener('click', function () {
+      document.getElementById('cloud-pick-modal').classList.remove('show');
+    });
+    document.getElementById('cloud-clear').addEventListener('click', function () {
+      setCloudConfig(null);
+      document.getElementById('cloud-url').value = '';
+      document.getElementById('cloud-user').value = '';
+      document.getElementById('cloud-pass').value = '';
+      alert('Настройки облака сброшены');
+    });
+    document.getElementById('cloud-save-settings').addEventListener('click', function () {
+      var cfg = {
+        url: (document.getElementById('cloud-url').value || '').trim().replace(/\/?$/, '/'),
+        user: (document.getElementById('cloud-user').value || '').trim(),
+        pass: document.getElementById('cloud-pass').value || ''
+      };
+      if (!cfg.url) { alert('Укажите URL'); return; }
+      if (!/^https?:\/\//i.test(cfg.url)) cfg.url = 'https://' + cfg.url;
+      setCloudConfig(cfg);
+      document.getElementById('cloud-settings-modal').classList.remove('show');
+      alert('Настройки облака сохранены на этом устройстве');
+    });
+    document.getElementById('cloud-test').addEventListener('click', function () { cloudTestConnection(); });
+    document.getElementById('cloud-settings-modal').addEventListener('click', function (e) {
+      if (e.target.id === 'cloud-settings-modal') e.target.classList.remove('show');
+    });
+    document.getElementById('cloud-pick-modal').addEventListener('click', function (e) {
+      if (e.target.id === 'cloud-pick-modal') e.target.classList.remove('show');
+    });
+
+    var shareBtn = document.getElementById('btn-share');
+    if (shareBtn) shareBtn.addEventListener('click', function () { shareCurrentBoard(); });
+    var pushBtn = document.getElementById('btn-sync-push');
+    if (pushBtn) pushBtn.addEventListener('click', function () { syncPushToServer(); });
+    var pullBtn = document.getElementById('btn-sync-pull');
+    if (pullBtn) pullBtn.addEventListener('click', function () { syncPullFromServer(); });
+
+    // PWA install prompt
+    var deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstall = e;
+      var btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.style.display = '';
+    });
+    var installBtn = document.getElementById('btn-install-pwa');
+    if (installBtn) {
+      installBtn.addEventListener('click', async function () {
+        if (!deferredInstall) {
+          alert('Установка: в браузере откройте меню → «Установить приложение» / «На экран „Домой“».\nНужен HTTPS или localhost.');
+          return;
+        }
+        deferredInstall.prompt();
+        try { await deferredInstall.userChoice; } catch (e) {}
+        deferredInstall = null;
+        installBtn.style.display = 'none';
+      });
+    }
+
+    // Register service worker for offline cache (same origin only)
+    if ('serviceWorker' in navigator) {
+      try {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+          console.info('SW registered', reg.scope);
+        }).catch(function (err) {
+          console.warn('SW register failed', err);
+        });
+      } catch (e) {}
+    }
+
+    // Bootstrap from auth script session
+    if (window.__vpSession && window.__vpSession.id) {
+      currentUser = window.__vpSession;
+      enterApp();
+    } else if (restoreSession()) {
+      enterApp();
+    } else {
+      showAuthScreen();
+    }
+
+    // Demo: ?demo=cleaning — пример проекта клинингового бизнеса (после входа)
+    if (/[?&]demo=cleaning\b/.test(location.search) && currentUser) {
+      var demoNodes = [
+        { id: 1, x: 80, y: 60, title: 'Клининг-сервис «ЧистоДом»', desc: 'Запуск компании по уборке квартир, офисов и после ремонта. Город: 500k+. Цель — 40 заказов/мес за 6 месяцев.', color: '#8b5cf6', type: 'idea', status: 'progress', imageData: null },
+        { id: 2, x: 420, y: 40, title: 'Юр. оформление', desc: 'ИП / самозанятость, ОКН, договор оферты, чек-листы по СанПиН', color: '#6366f1', type: 'task', status: 'done', imageData: null },
+        { id: 3, x: 420, y: 200, title: 'Закупка инвентаря', desc: 'Пылесос, пароочиститель, химия, микрофибра, тележка. Бюджет ~45 000 ₽', color: '#6366f1', type: 'task', status: 'done', imageData: null },
+        { id: 4, x: 420, y: 360, title: 'Прайс и пакеты услуг', desc: 'Поддерживающая / генеральная / после ремонта / офис. Калькулятор на сайте', color: '#6366f1', type: 'task', status: 'progress', imageData: null },
+        { id: 5, x: 760, y: 40, title: 'Где брать клиентов?', desc: 'Авито, Яндекс Услуги, 2ГИС, сарафан, партнёры-риелторы', color: '#f59e0b', type: 'question', status: 'todo', imageData: null },
+        { id: 6, x: 760, y: 200, title: 'Лендинг + WhatsApp', desc: 'Одностраничник: услуги, цены, отзывы, кнопка «Заказать». Форма → WhatsApp', color: '#10b981', type: 'solution', status: 'progress', imageData: null },
+        { id: 7, x: 760, y: 360, title: 'Реклама Авито/Директ', desc: 'Тест бюджета 10–15k ₽/мес. Ретаргет на лендинг', color: '#6366f1', type: 'task', status: 'todo', imageData: null },
+        { id: 8, x: 1100, y: 120, title: 'Найм 1–2 клинеров', desc: 'После 15–20 заказов/мес. Договор ГПХ, обучение стандарту качества', color: '#6366f1', type: 'task', status: 'todo', imageData: null },
+        { id: 9, x: 1100, y: 300, title: 'CRM и расписание', desc: 'Таблица или простой CRM: клиент, адрес, дата, статус, повторные заказы', color: '#06b6d4', type: 'note', status: 'todo', imageData: null },
+        { id: 10, x: 80, y: 280, title: 'Unit-экономика', desc: 'Средний чек 3500 ₽, расход на заказ ~900 ₽, цель 3–4 ч. Точка безубыточности ~12 заказов/мес', color: '#06b6d4', type: 'note', status: 'done', imageData: null },
+        { id: 11, x: 80, y: 460, title: 'Риск: текучка кадров', desc: 'Как удерживать клинеров? Бонусы за повторные заказы и отзывы', color: '#ef4444', type: 'bug', status: 'todo', imageData: null },
+        { id: 12, x: 420, y: 520, title: 'Стандарты качества', desc: 'Чек-лист уборки по комнатам + фото «до/после» клиенту', color: '#10b981', type: 'solution', status: 'progress', imageData: null }
+      ];
+      var demoConns = [
+        { from: 1, to: 2 }, { from: 1, to: 3 }, { from: 1, to: 4 }, { from: 1, to: 10 },
+        { from: 4, to: 6 }, { from: 5, to: 6 }, { from: 5, to: 7 }, { from: 6, to: 7 },
+        { from: 7, to: 8 }, { from: 4, to: 12 }, { from: 8, to: 9 }, { from: 8, to: 11 },
+        { from: 10, to: 4 }, { from: 12, to: 8 }
+      ];
+      nodes = demoNodes;
+      connections = demoConns;
+      nextId = 13;
+      offsetX = 20; offsetY = 20; scale = 0.85;
+      // Update project name in storage snapshot
+      if (currentProjectId && projects[currentProjectId]) {
+        projects[currentProjectId].name = 'Клининг «ЧистоДом»';
+        projects[currentProjectId].nodes = nodes;
+        projects[currentProjectId].connections = connections;
+        projects[currentProjectId].nextId = nextId;
+      }
+      document.querySelectorAll('.node').forEach(function (el) { el.remove(); });
+      applyTransform();
+      renderAll();
+      updateStatus();
+      refreshProjectSelect();
+      try { saveProjects(); } catch (e) {}
+    }
+  })(); } catch (err) {
+    window.__vpErr = (err && err.message) ? err.message : String(err);
+    try {
+      var el = document.getElementById('auth-error');
+      if (el) { el.textContent = 'JS: ' + window.__vpErr; el.classList.add('show'); }
+    } catch (e2) {}
+    console.error(err);
+  }
+
+</script>
+</body>
+</html>
